@@ -1,7 +1,8 @@
 import type { Lang } from '../content'
 
 // Every claim here comes from content.ts, posts.ts, the current homepage, or
-// the product's own repo and site (Intent: intentmac.vercel.app; PÚBLICO: publicopr.com).
+// the product's own repo and site (Intent: intentmac.vercel.app; PÚBLICO: publicopr.com;
+// Helm: its landing page on the helm-relay worker).
 export const EMAIL = 'jankarlo.faris@outlook.com'
 
 type Text = Record<Lang, string>
@@ -22,6 +23,8 @@ export type FeaturedProject = {
   /** Intent: a drawn notch hears a few requests and the document changes. Commands use Word's English
    *  names in both languages, as Intent shows them; Spanish speech still presses English menus. */
   notch?: { app: string; doc: string; lines: Record<Lang, NotchLine[]> }
+  /** Helm: a drawn Mac mirrored on an iPhone; a tap on the phone moves the Mac's cursor, then a spoken request. */
+  helm?: { say: Text }
   /** Route-board stops along the foot of the frame (PÚBLICO). */
   route?: string[]
   /** Brand color for the frame's edge and glow; the page keeps its one accent. */
@@ -61,6 +64,22 @@ export const featured: FeaturedProject[] = [
       { value: '748 km', label: { en: 'of real San Juan streets', es: 'de calles reales de San Juan' } },
       { value: '43', label: { en: 'landmarks to collect', es: 'sitios conocidos para coleccionar' } },
     ],
+  },
+  {
+    name: 'Helm',
+    link: 'https://helm-relay.kept-opaque-relay-cloudflare.workers.dev',
+    linkLabel: { en: 'Open Helm', es: 'Abrir Helm' },
+    meta: { en: 'iPhone + Mac app · Private beta · 2026', es: 'App para iPhone y Mac · Beta privada · 2026' },
+    body: {
+      en: 'Your Mac in your hand. Helm streams your Mac to your iPhone, and you run it by touch, keyboard, or voice, from anywhere. Say “Hey Helm” and an AI agent does the clicking for you.',
+      es: 'Tu Mac en tu mano. Helm transmite tu Mac a tu iPhone y lo manejas con toques, teclado o voz, desde donde estés. Di “Hey Helm” y un agente de IA hace los clics por ti.',
+    },
+    note: {
+      en: 'Private beta on TestFlight. Face ID before every session, and a new iPhone can’t connect until you approve it on the Mac.',
+      es: 'Beta privada en TestFlight. Pide Face ID en cada sesión, y un iPhone nuevo no se conecta hasta que lo apruebas desde tu Mac.',
+    },
+    tech: ['Swift', 'ScreenCaptureKit', 'HEVC', 'Cloudflare Workers', 'Computer-use agent'],
+    helm: { say: { en: 'Hey Helm, answer Ana’s email', es: 'Hey Helm, contesta el email de Ana' } },
   },
   {
     name: 'Intent',
@@ -265,9 +284,9 @@ const en = {
   },
   work: {
     title: 'Things I’ve shipped.',
-    sub: 'Ten products built end to end. Two on npm, one on the App Store, and two in public beta.',
+    sub: 'Eleven products built end to end. Two on npm, one on the App Store, and two in public beta.',
     stats: [
-      { value: '10', label: 'products shipped' },
+      { value: '11', label: 'products shipped' },
       { value: '2', label: 'npm packages' },
       { value: '1', label: 'App Store app' },
     ],
@@ -275,6 +294,7 @@ const en = {
     pipeline: 'How it works',
     listening: 'Listening',
     notchLabel: 'Intent hears three requests, one in Spanish, and Word makes the title bigger, centers it, and makes it bold.',
+    helmLabel: 'A Mac’s screen mirrored on an iPhone. A tap on the phone moves the Mac’s cursor, then a spoken “Hey Helm” request.',
   },
   path: {
     title: 'From jet engines to AI agents.',
@@ -324,9 +344,9 @@ const es: typeof en = {
   },
   work: {
     title: 'Lo que he lanzado.',
-    sub: 'Diez productos de principio a fin. Dos en npm, uno en el App Store y dos en beta pública.',
+    sub: 'Once productos de principio a fin. Dos en npm, uno en el App Store y dos en beta pública.',
     stats: [
-      { value: '10', label: 'productos lanzados' },
+      { value: '11', label: 'productos lanzados' },
       { value: '2', label: 'paquetes npm' },
       { value: '1', label: 'app en el App Store' },
     ],
@@ -334,6 +354,7 @@ const es: typeof en = {
     pipeline: 'Cómo funciona',
     listening: 'Escuchando',
     notchLabel: 'Intent escucha tres peticiones, una en inglés, y Word agranda el título, lo centra y lo pone en negrita.',
+    helmLabel: 'La pantalla de un Mac en un iPhone. Un toque en el teléfono mueve el cursor del Mac y luego se le pide algo con “Hey Helm”.',
   },
   path: {
     title: 'De motores de avión a agentes de IA.',

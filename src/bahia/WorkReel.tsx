@@ -92,6 +92,29 @@ function RouteBoard({ stops }: { stops: string[] }) {
   </div>
 }
 
+/** A drawn desktop; the Mac and the phone show the same one, so a spot on one maps to the other. */
+function HelmDesk() {
+  return <>
+    <div className="b-helm-menubar"><i /><i /><i /><i /></div>
+    <div className="b-helm-win is-back"><span /><i /><i /><i /></div>
+    <div className="b-helm-win is-front"><span /><i /><i /><i /><i /></div>
+  </>
+}
+
+/** Helm's panel: the Mac streams to the iPhone, a tap there moves the cursor here, then "Hey Helm". */
+function HelmMirror({ say, label }: { say: string; label: string }) {
+  return <div className="b-helm" role="img" aria-label={label}>
+    <div className="b-helm-mac" aria-hidden="true">
+      <div className="b-helm-screen"><HelmDesk /><span className="b-helm-cursor" /></div>
+      <span className="b-helm-stand" />
+    </div>
+    <div className="b-helm-phone" aria-hidden="true">
+      <div className="b-helm-screen"><HelmDesk /><span className="b-helm-tap" /></div>
+    </div>
+    <p className="b-helm-say" aria-hidden="true"><span className="b-wave"><i /><i /><i /><i /><i /></span>{say}</p>
+  </div>
+}
+
 /** Lupa means magnifying glass; its panel shows the real pipeline under one. */
 function LupaLens({ steps, label }: { steps: string[]; label: string }) {
   return <div className="b-lens">
@@ -115,7 +138,9 @@ function Panel({ project, lang, reduced }: { project: FeaturedProject; lang: Lan
         ? <video className="b-video" src={project.video.src} poster={project.video.poster} muted loop playsInline preload="none" aria-label={`${project.name} demo`} />
         : project.notch
           ? <IntentNotch key={lang} notch={project.notch} lang={lang} reduced={reduced} />
-          : project.pipeline && <LupaLens steps={project.pipeline[lang]} label={t.work.pipeline} />}
+          : project.helm
+            ? <HelmMirror say={project.helm.say[lang]} label={t.work.helmLabel} />
+            : project.pipeline && <LupaLens steps={project.pipeline[lang]} label={t.work.pipeline} />}
       {project.route && <RouteBoard stops={project.route} />}
     </div>
     <div className="b-panel-info">
