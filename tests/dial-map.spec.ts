@@ -43,7 +43,7 @@ test('arrow keys and the buttons step one app at a time', async ({ page }) => {
   await page.goto('/apps#4')
   await expect(name(page)).toHaveText('PÚBLICO', { timeout: 8000 })
   await page.keyboard.press('ArrowRight')
-  await expect(page.locator('.dm-no')).toContainText('Nº 5')
+  await expect(page.locator('.dm-no')).toContainText('Nº 6')
   await page.locator('.dm-step').first().click()
   await expect(name(page)).toHaveText('PÚBLICO')
   await expect(page.locator('.dm-go')).toHaveAttribute('href', 'https://publicopr.com')
@@ -81,10 +81,29 @@ test('a tap on a number sends the dial to it', async ({ page }) => {
   await expect(name(page)).toHaveText('Helm', { timeout: 6000 })
 })
 
-test('an app that was never public shows no name and no link', async ({ page }) => {
+// Only apps that shipped or are hosted are on the dial. Nº 2 and Nº 5 never went public: their hours are empty and the
+// dial never rests there.
+test('the dial rests only on apps, and steps round past the empty hours', async ({ page }) => {
   await page.goto('/apps#2')
-  await expect(name(page)).toHaveText('Unreleased', { timeout: 8000 })
+  await expect(name(page)).toHaveText('Janga', { timeout: 8000 })
+  await page.goto('/apps#7')
+  await page.reload()
+  await expect(name(page)).toHaveText('Dink Club', { timeout: 8000 })
+  await page.waitForTimeout(2600)
+  await page.keyboard.press('ArrowRight')
+  await expect(name(page)).toHaveText('Flashher', { timeout: 6000 })
   await expect(page.locator('.dm-go')).toHaveCount(0)
+  await page.keyboard.press('ArrowLeft')
+  await expect(name(page)).toHaveText('Dink Club', { timeout: 6000 })
+  for (const expected of ['Helm', 'PÚBLICO', 'Janga', 'Flashher']) {
+    await page.keyboard.press('ArrowLeft')
+    await expect(name(page)).toHaveText(expected, { timeout: 6000 })
+  }
+  // Left alone, it never shows anything but an app.
+  await spin(page)
+  await page.waitForTimeout(3500)
+  expect(['Flashher', 'Janga', 'PÚBLICO', 'Helm', 'Dink Club']).toContain(await name(page).innerText())
+  expect(await page.evaluate(() => window.location.hash)).toMatch(/^#(1|3|4|6|7)$/)
 })
 
 test('Spanish, and the way back to the homepage gives scrolling back', async ({ page }) => {

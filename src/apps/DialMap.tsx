@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Lang } from '../content'
-import { dialApps, dialCopy } from './apps'
+import { appAt, dialCopy, dialStops, nearestStop } from './apps'
 import { Scramble } from '../bahia/Scramble'
 import './dial-map.css'
 
 /**
  * The maker's mark as a map (docs/maker-mark.md): a dial far bigger than the screen, cropped by its edge (the bottom
  * on a phone, the right on a wide screen) and spun by hand. Each iPhone app sits at its own hour in the order Jan
- * started it; whichever stops under the pointer fills the rest of the screen. Hours 8 to 12 are empty: room for more.
+ * started it; whichever stops under the pointer fills the rest of the screen. Only apps that shipped or are hosted are
+ * on it, and the dial rests only on them: the other hours (two numbers that never went public, and 8 to 12) pass by.
  *
  * The turning is done outside React, on the SVG itself, sixty times a second; React only hears which hour is under
  * the pointer. `#4` in the address opens on that hour.
@@ -21,7 +22,7 @@ const at = (hour: number, radius: number): [number, number] => {
 }
 const hourFromAddress = () => {
   const hour = Number(window.location.hash.replace('#', ''))
-  return Number.isInteger(hour) && hour >= 1 && hour <= 12 ? hour : 7
+  return Number.isInteger(hour) && hour >= 1 && hour <= 12 ? nearestStop(hour) : 7
 }
 
 export default function DialMap({ lang }: { lang: Lang }) {
@@ -73,7 +74,9 @@ export default function DialMap({ lang }: { lang: Lang }) {
     let aim: number | null = null                               // the hour it is being sent to, while it is on its way
 
     const rest = (hour: number) => mark + 90 - hour * 30          // the turn that puts an hour under the pointer
-    const hourUnder = () => ((Math.round((mark + 90 - angle) / 30) - 1) % 12 + 12) % 12 + 1
+    const place = () => (mark + 90 - angle) / 30                // where the pointer is on the dial, in hours
+    const stopUnder = () => nearestStop(place())               // the app nearest the pointer: between apps, the last one holds
+    const turnTo = (stop: number) => angle - 30 * (((stop - place()) % 12 + 18) % 12 - 6)   // the nearest turn that rests on it
 
     // Sound: a small click for each of the sixty ticks, a lower one when an app settles. Made here; nothing is loaded.
     let audio: AudioContext | null = null
@@ -142,7 +145,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
         pointer.classList.add('is-kicked')
       }
       lastTick = tick
-      const now = hourUnder()
+      const now = stopUnder()
       if (now !== under) {
         under = now
         chosen = now
@@ -227,9 +230,9 @@ export default function DialMap({ lang }: { lang: Lang }) {
       const reach = Math.hypot(event.clientX - cx, event.clientY - cy) / size * 1000
       if (reach < 270 || reach > 430) return
       const hour = ((Math.round((bearing(event) - angle + 90) / 30) - 1) % 12 + 12) % 12 + 1
+      if (!dialStops.includes(hour)) return
       aim = hour
-      const target = rest(hour)
-      goal = angle + ((target - angle) % 360 + 540) % 360 - 180
+      goal = turnTo(hour)
       velocity = 0
     }, listen)
     box.addEventListener('pointercancel', release, listen)
@@ -244,9 +247,12 @@ export default function DialMap({ lang }: { lang: Lang }) {
     const step = (by: number) => {
       feel()
       // From where it is headed, not from what happens to be passing under the pointer on the way there.
-      aim = (((aim ?? hourUnder()) - 1 + by) % 12 + 12) % 12 + 1
-      const target = rest(aim)
-      goal = angle + ((target - angle) % 360 + 540) % 360 - 180
+      // One app on, or one back, always the way the arrow points: from Nº 7 on to Nº 1, and back again.
+      const from = aim ?? stopUnder(), base = goal ?? turnTo(from)
+      const to = dialStops[((dialStops.indexOf(from) + by) % dialStops.length + dialStops.length) % dialStops.length]
+      const hours = by > 0 ? ((to - from) % 12 + 12) % 12 || 12 : -(((from - to) % 12 + 12) % 12 || 12)
+      aim = to
+      goal = base - 30 * hours
       velocity = 0
     }
     stepBy.current = step
@@ -277,7 +283,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
           velocity *= Math.pow(0.9965, dt)
         } else {
           velocity = 0
-          const settle = mark + 90 - 30 * Math.round((mark + 90 - angle) / 30)
+          const settle = turnTo(stopUnder())
           angle += (settle - angle) * Math.min(1, dt * (reduced ? 1 : 0.014))
           if (Math.abs(settle - angle) < 0.03) angle = settle
         }
@@ -293,11 +299,8 @@ export default function DialMap({ lang }: { lang: Lang }) {
     return () => { off.abort(); cancelAnimationFrame(frame); void audio?.close() }
   }, [])
 
-  const app = dialApps[shown - 1]
-  const name = app ? app.name ?? t.unreleased : t.open.name
-  const words = app ? app.words[lang] : t.open.words
-  const say = app ? app.say[lang] : t.open.say
-  const state = app?.state ?? 'none'
+  const app = appAt(shown) ?? appAt(7)!
+  const name = app.name, words = app.words[lang], say = app.say[lang], state = app.state
 
   // The clip of the app under the pointer plays behind everything; the others rest.
   const clip = useRef<HTMLVideoElement>(null)
@@ -358,18 +361,18 @@ export default function DialMap({ lang }: { lang: Lang }) {
           <circle cx="500" cy="500" r="443" fill="none" stroke="#fff" strokeWidth="50" strokeDasharray="9 222.954" strokeDashoffset="4.5" transform="rotate(-90 500 500)" />
           <circle cx="500" cy="500" r="272" fill="none" stroke="#fff" strokeWidth="1.6" opacity=".3" />
           {HOURS.map(hour => {
-            const spot = dialApps[hour - 1], [x, y] = at(hour, 352), [tx, ty] = at(hour, 206)
+            const spot = appAt(hour), [x, y] = at(hour, 352), [tx, ty] = at(hour, 206)
             if (!spot) return <g key={hour} data-up data-x={x} data-y={y}><circle cx={x} cy={y} r="9" fill="#fff" opacity=".3" /></g>
             const ring = spot.state === 'live' ? { fill: '#fff', stroke: '#fff', strokeWidth: 3 }
               : spot.state === 'beta' ? { fill: '#1B2BC2', stroke: '#fff', strokeWidth: 4 }
-              : { fill: 'none', stroke: '#fff', strokeWidth: 3, strokeDasharray: '7 7', strokeOpacity: 0.8 }
+              : { fill: 'none', stroke: '#fff', strokeWidth: 3, strokeOpacity: 0.85 }
             return <g key={hour}>
               {hour === shown && <circle className="dm-ripple" key={`ripple-${shown}`} cx={x} cy={y} r="60" />}
               <g className={`dm-num${hour === shown ? ' is-on' : ''}`} data-up data-x={x} data-y={y}>
                 <circle cx={x} cy={y} r="54" {...ring} />
                 <text x={x} y={y + 18} textAnchor="middle" fill={spot.state === 'live' ? '#2438E8' : '#fff'}>{hour}</text>
               </g>
-              {spot.name && <text className={`dm-tag${spot.state === 'none' ? ' is-dim' : ''}`} x={tx} y={ty + 9} textAnchor="middle" data-up data-x={tx} data-y={ty}>{spot.name}</text>}
+              {<text className="dm-tag" x={tx} y={ty + 9} textAnchor="middle" data-up data-x={tx} data-y={ty}>{spot.name}</text>}
             </g>
           })}
         </g>

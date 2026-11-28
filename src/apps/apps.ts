@@ -2,14 +2,13 @@ import type { Lang } from '../content'
 
 type Text = Record<Lang, string>
 
-/** Whether an app is on the App Store, in a beta, or was never public. */
-export type AppState = 'live' | 'beta' | 'none'
+/** Whether an app is on the App Store now, in a beta, or was on the App Store once. */
+export type AppState = 'live' | 'beta' | 'past'
 
 export type DialApp = {
   /** Its number: the order Jan started his iPhone apps (~/dink-club/marketing/jan-mark/apps.json). It never changes. */
   n: number
-  /** Left out for an app that has never been public: the dial then says only that it is unreleased. */
-  name?: string
+  name: string
   year: number
   state: AppState
   words: Text
@@ -22,17 +21,14 @@ export type DialApp = {
   still?: string
 }
 
+/** Only apps that shipped or are hosted somewhere (Jan, 2026-11-28: "lets just put the ones that are shipped or hosted,
+ * but keep flashher and janga"). Nº 2 and Nº 5 were started and never public: their numbers stay theirs, and their
+ * hours on the dial stay empty. */
 export const dialApps: DialApp[] = [
   {
-    n: 1, name: 'Flashher', year: 2020, state: 'none',
+    n: 1, name: 'Flashher', year: 2020, state: 'past',
     words: { en: 'Released 2020', es: 'Lanzada en 2020' },
     say: { en: 'My first iPhone app. Released in 2020.', es: 'Mi primera app de iPhone. La lancé en 2020.' },
-    glow: '#2438E8',
-  },
-  {
-    n: 2, year: 2024, state: 'none',
-    words: { en: 'Not released', es: 'Sin lanzar' },
-    say: { en: 'Started in 2024. It never shipped.', es: 'La empecé en 2024. Nunca salió.' },
     glow: '#2438E8',
   },
   {
@@ -51,12 +47,6 @@ export const dialApps: DialApp[] = [
     },
     link: 'https://publicopr.com', go: { en: 'Open PÚBLICO', es: 'Abrir PÚBLICO' },
     glow: '#ffd400', clip: '/demos/publico.mp4', still: '/demos/publico.jpg',
-  },
-  {
-    n: 5, year: 2026, state: 'none',
-    words: { en: 'Not released', es: 'Sin lanzar' },
-    say: { en: 'Started in 2026. Not out yet.', es: 'La empecé en 2026. Todavía no sale.' },
-    glow: '#2438E8',
   },
   {
     n: 6, name: 'Helm', year: 2026, state: 'beta',
@@ -83,12 +73,10 @@ export const dialApps: DialApp[] = [
 export const dialCopy = {
   en: {
     title: 'Apps — Jan Faris',
-    description: 'Every iPhone app Jan Faris has started, on one dial you can spin: Dink Club, PÚBLICO, Helm, Janga and the ones that never shipped.',
-    eyebrow: 'My iPhone apps, in the order I started them',
+    description: 'The iPhone apps Jan Faris has shipped, on one dial you can spin: Dink Club, PÚBLICO, Helm, Janga and Flashher.',
+    eyebrow: 'My iPhone apps, numbered in the order I started them',
     home: 'Jan Faris',
     started: 'started',
-    unreleased: 'Unreleased',
-    open: { name: 'Next', words: 'Not started', say: 'An empty hour. Room for the next one.' },
     hintWide: 'Drag the dial, scroll, or press ← →',
     hintNarrow: 'Spin the dial',
     soundOn: 'Sound on', soundOff: 'Sound off',
@@ -98,12 +86,10 @@ export const dialCopy = {
   },
   es: {
     title: 'Apps — Jan Faris',
-    description: 'Todas las apps de iPhone que Jan Faris ha empezado, en un dial que puedes girar: Dink Club, PÚBLICO, Helm, Janga y las que nunca salieron.',
-    eyebrow: 'Mis apps de iPhone, en el orden en que las empecé',
+    description: 'Las apps de iPhone que Jan Faris ha lanzado, en un dial que puedes girar: Dink Club, PÚBLICO, Helm, Janga y Flashher.',
+    eyebrow: 'Mis apps de iPhone, numeradas en el orden en que las empecé',
     home: 'Jan Faris',
     started: 'empezada en',
-    unreleased: 'Sin lanzar',
-    open: { name: 'La próxima', words: 'Sin empezar', say: 'Una hora vacía. Espacio para la próxima.' },
     hintWide: 'Arrastra el dial, haz scroll o usa ← →',
     hintNarrow: 'Gira el dial',
     soundOn: 'Sonido on', soundOff: 'Sonido off',
@@ -112,3 +98,16 @@ export const dialCopy = {
     switchTo: 'EN', switchLabel: 'Read in English',
   },
 } as const
+
+/** The hours the dial rests on: one for each app. */
+export const dialStops = dialApps.map(app => app.n)
+export const appAt = (n: number) => dialApps.find(app => app.n === n)
+/** The app's hour nearest to a place on the dial (hours, any real number); halfway, the later one. */
+export const nearestStop = (hour: number) => {
+  let best = dialStops[0], gap = 99
+  for (const stop of dialStops) {
+    const away = Math.abs(((stop - hour) % 12 + 18) % 12 - 6)
+    if (away < gap - 1e-6 || (Math.abs(away - gap) <= 1e-6 && ((stop - hour) % 12 + 12) % 12 <= 6)) { best = stop; gap = away }
+  }
+  return best
+}

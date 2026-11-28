@@ -22,7 +22,7 @@
     },
     {
       "source": "/2",
-      "destination": "/apps#2",
+      "destination": "/apps",
       "permanent": false
     },
     {
@@ -37,7 +37,7 @@
     },
     {
       "source": "/5",
-      "destination": "/apps#5",
+      "destination": "/apps",
       "permanent": false
     },
     {
