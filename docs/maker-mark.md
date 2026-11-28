@@ -2,7 +2,7 @@
 
 Jan's mark on everything he ships, chosen 2026-11-28: a blue dial (Ultramarine `#2438E8`) with JF, sixty ticks,
 "ANOTHER JAN FARIS APP · SAN JUAN · PUERTO RICO", and each app's number. It replaces the JFKG sticky note
-(the old `badge.js` / `badge.svg`) and the teal favicon. The JF monogram (`src/JFMark.tsx`) stays the site's logo.
+(the old `badge.js` / `badge.svg`) and the teal favicon. On the homepage the dial also stands at the top beside his name, where the JF monogram was, and in the footer (both his asks of 2026-11-28); the monogram (`src/JFMark.tsx`) remains in the inner pages' footers.
 
 The files here are copies. The source, the rules and the app numbers are in `~/dink-club/marketing/jan-mark/`
 (`kit.py` builds `kit/`; read `kit/README.md`). Change them there and copy again.
