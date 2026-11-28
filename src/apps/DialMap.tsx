@@ -95,8 +95,9 @@ export default function DialMap({ lang }: { lang: Lang }) {
     }
 
     // Touch: a short buzz for each tick and a longer one when an app settles. Android has a way to ask for it
-    // (navigator.vibrate). An iPhone has none, but flipping a hidden switch makes Safari tap the phone as it does
-    // for any switch (iOS 17.4 and later; newer versions are reported to have closed this, and then nothing happens).
+    // (navigator.vibrate). An iPhone has none. From iOS 17.4 to 26.4 flipping a hidden switch by script made Safari
+    // tap the phone; 26.5 closed that (reported as WebKit bug 309082), so there the dial itself is silent to the
+    // hand and only the two arrows, which are real switches under the finger, tap back.
     const flip = find<HTMLLabelElement>('.dm-haptic')
     let lastBuzz = 0
     const buzz = (length: number) => {
@@ -167,9 +168,10 @@ export default function DialMap({ lang }: { lang: Lang }) {
 
     const feel = () => { if (!felt) { felt = true; setTouched(true) } }
     const bearing = (event: PointerEvent) => Math.atan2(event.clientY - cy, event.clientX - cx) * 180 / Math.PI
-    let from = 0, stamp = 0
+    let from = 0, stamp = 0, pressed: { x: number; y: number; at: number } | null = null
     box.addEventListener('pointerdown', event => {
       held = true; feel(); goal = null; aim = null; velocity = 0; from = bearing(event); stamp = performance.now()
+      pressed = { x: event.clientX, y: event.clientY, at: stamp }
       box.setPointerCapture(event.pointerId)
       box.classList.add('is-held')
     }, listen)
@@ -189,7 +191,20 @@ export default function DialMap({ lang }: { lang: Lang }) {
       }
     }, listen)
     const release = () => { held = false; box.classList.remove('is-held'); if (reduced) velocity = 0 }
-    box.addEventListener('pointerup', release, listen)
+    box.addEventListener('pointerup', event => {
+      release()
+      // A tap, not a drag, on one of the numbers sends the dial there.
+      const tap = pressed && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) < 8 && performance.now() - pressed.at < 400
+      pressed = null
+      if (!tap) return
+      const reach = Math.hypot(event.clientX - cx, event.clientY - cy) / size * 1000
+      if (reach < 270 || reach > 430) return
+      const hour = ((Math.round((bearing(event) - angle + 90) / 30) - 1) % 12 + 12) % 12 + 1
+      aim = hour
+      const target = rest(hour)
+      goal = angle + ((target - angle) % 360 + 540) % 360 - 180
+      velocity = 0
+    }, listen)
     box.addEventListener('pointercancel', release, listen)
     box.addEventListener('pointerleave', () => { dial.style.setProperty('--tx', '0deg'); dial.style.setProperty('--ty', '0deg') }, listen)
 
@@ -342,8 +357,11 @@ export default function DialMap({ lang }: { lang: Lang }) {
     <div className="dm-pointer" aria-hidden="true"><i /></div>
     <label className="dm-haptic" aria-hidden="true"><input type="checkbox" tabIndex={-1} {...{ switch: '' }} /></label>
     <div className="dm-steps">
-      <button className="dm-step" type="button" aria-label={t.prev} onClick={() => stepBy.current(-1)}>‹</button>
-      <button className="dm-step" type="button" aria-label={t.next} onClick={() => stepBy.current(1)}>›</button>
+      {/* Each arrow is a real switch filling its circle, unseen: since iOS 26.5 Safari taps the phone only for a
+          switch a finger itself flips, never for one flipped by script. A browser without switches sees a checkbox,
+          and either way flipping it steps the dial. */}
+      <label className="dm-step"><input type="checkbox" aria-label={t.prev} onChange={() => stepBy.current(-1)} {...{ switch: '' }} /><span aria-hidden="true">‹</span></label>
+      <label className="dm-step"><input type="checkbox" aria-label={t.next} onChange={() => stepBy.current(1)} {...{ switch: '' }} /><span aria-hidden="true">›</span></label>
     </div>
     <span className={`dm-hint${touched ? ' is-gone' : ''}`}>{wide ? t.hintWide : t.hintNarrow}</span>
   </div>

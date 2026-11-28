@@ -69,6 +69,18 @@ test('on a short phone screen nothing sits on top of anything else', async ({ pa
   }
 })
 
+test('a tap on a number sends the dial to it', async ({ page }) => {
+  await page.goto('/apps#7')
+  await expect(name(page)).toHaveText('Dink Club', { timeout: 8000 })
+  await page.waitForTimeout(2600)
+  const box = (await page.locator('.dm-box').boundingBox())!
+  const wide = page.viewportSize()!.width >= 860
+  // Nº 7 rests under the pointer (on top on a phone, on the left on a wide screen); Nº 6 is one hour back from it.
+  const angle = ((wide ? 180 : -90) - 30) * Math.PI / 180, r = box.width * 0.352
+  await page.mouse.click(box.x + box.width / 2 + r * Math.cos(angle), box.y + box.height / 2 + r * Math.sin(angle))
+  await expect(name(page)).toHaveText('Helm', { timeout: 6000 })
+})
+
 test('an app that was never public shows no name and no link', async ({ page }) => {
   await page.goto('/apps#2')
   await expect(name(page)).toHaveText('Unreleased', { timeout: 8000 })
