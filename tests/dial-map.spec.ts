@@ -1,0 +1,65 @@
+import { test, expect, type Page } from '@playwright/test'
+
+// The dial map (/apps): every iPhone app on a dial that is spun by hand. Runs in Chrome and in Safari's engine
+// (the iphone-webkit project). What a script cannot feel is not checked here: the sound and the buzz.
+
+const name = (page: Page) => page.locator('.dm-name .sr-only')
+
+async function spin(page: Page) {
+  const box = (await page.locator('.dm-box').boundingBox())!
+  const wide = (page.viewportSize()!.width >= 860)
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2, r = box.width * 0.36
+  const start = wide ? Math.PI : -Math.PI / 2
+  await page.mouse.move(cx + r * Math.cos(start), cy + r * Math.sin(start))
+  await page.mouse.down()
+  for (let i = 1; i <= 12; i++) {
+    const angle = start + i * 0.075
+    await page.mouse.move(cx + r * Math.cos(angle), cy + r * Math.sin(angle))
+    await page.waitForTimeout(16)
+  }
+  await page.mouse.up()
+}
+
+test('opens on the newest app and a spin carries it to another', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(String(error)))
+  await page.goto('/apps')
+  await expect(name(page)).toHaveText('Dink Club', { timeout: 8000 })
+  await spin(page)
+  await expect(name(page)).not.toHaveText('Dink Club', { timeout: 6000 })
+  // It settles on an hour: the address says which, and the name stops changing.
+  await expect.poll(() => page.evaluate(() => window.location.hash), { timeout: 6000 }).toMatch(/^#([1-9]|1[0-2])$/)
+  let before = ''
+  await expect.poll(async () => {
+    const now = await name(page).innerText(), same = now === before
+    before = now
+    return same
+  }, { intervals: [900], timeout: 12000 }).toBe(true)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+  expect(errors).toEqual([])
+})
+
+test('arrow keys and the buttons step one app at a time', async ({ page }) => {
+  await page.goto('/apps#4')
+  await expect(name(page)).toHaveText('PÚBLICO', { timeout: 8000 })
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('.dm-no')).toContainText('Nº 5')
+  await page.locator('.dm-step').first().click()
+  await expect(name(page)).toHaveText('PÚBLICO')
+  await expect(page.locator('.dm-go')).toHaveAttribute('href', 'https://publicopr.com')
+  await expect(page.locator('.dm-clip')).toHaveClass(/is-on/)
+})
+
+test('an app that was never public shows no name and no link', async ({ page }) => {
+  await page.goto('/apps#2')
+  await expect(name(page)).toHaveText('Unreleased', { timeout: 8000 })
+  await expect(page.locator('.dm-go')).toHaveCount(0)
+})
+
+test('Spanish, and the way back to the homepage gives scrolling back', async ({ page }) => {
+  await page.goto('/es/apps#7')
+  await expect(page.locator('.dm-state')).toHaveText('En el App Store', { timeout: 8000 })
+  await page.locator('.dm-home').click()
+  await expect(page).toHaveURL(/\/es\/?$/)
+  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('dial-route'))).toBe(false)
+})

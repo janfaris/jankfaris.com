@@ -70,6 +70,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
     let isWide = false, mark = -90, cx = 0, cy = 0, size = 0
     let chosen = hourFromAddress(), under = 0, angle = 0, velocity = 0, held = false, goal: number | null = null
     let lastTick: number | null = null, felt = false, frame = 0
+    let aim: number | null = null                               // the hour it is being sent to, while it is on its way
 
     const rest = (hour: number) => mark + 90 - hour * 30          // the turn that puts an hour under the pointer
     const hourUnder = () => ((Math.round((mark + 90 - angle) / 30) - 1) % 12 + 12) % 12 + 1
@@ -160,7 +161,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
         root.style.setProperty('--gx', '50%'); root.style.setProperty('--gy', '92%')
       }
       Object.assign(box.style, { left: `${cx - size / 2}px`, top: `${cy - size / 2}px`, width: `${size}px`, height: `${size}px` })
-      angle = rest(chosen); velocity = 0; goal = null
+      angle = rest(aim ?? chosen); velocity = 0; goal = null; aim = null
       draw()
     }
 
@@ -168,7 +169,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
     const bearing = (event: PointerEvent) => Math.atan2(event.clientY - cy, event.clientX - cx) * 180 / Math.PI
     let from = 0, stamp = 0
     box.addEventListener('pointerdown', event => {
-      held = true; feel(); goal = null; velocity = 0; from = bearing(event); stamp = performance.now()
+      held = true; feel(); goal = null; aim = null; velocity = 0; from = bearing(event); stamp = performance.now()
       box.setPointerCapture(event.pointerId)
       box.classList.add('is-held')
     }, listen)
@@ -194,13 +195,15 @@ export default function DialMap({ lang }: { lang: Lang }) {
 
     root.addEventListener('wheel', event => {
       event.preventDefault()
-      feel(); goal = null
+      feel(); goal = null; aim = null
       velocity += Math.max(-0.5, Math.min(0.5, (event.deltaY + event.deltaX) * -0.0016))
     }, { passive: false, signal: off.signal })
 
     const step = (by: number) => {
       feel()
-      const target = rest(((hourUnder() - 1 + by) % 12 + 12) % 12 + 1)
+      // From where it is headed, not from what happens to be passing under the pointer on the way there.
+      aim = (((aim ?? hourUnder()) - 1 + by) % 12 + 12) % 12 + 1
+      const target = rest(aim)
       goal = angle + ((target - angle) % 360 + 540) % 360 - 180
       velocity = 0
     }
@@ -226,7 +229,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
         const start = angle
         if (goal !== null) {
           angle += (goal - angle) * Math.min(1, dt * (reduced ? 1 : 0.011))
-          if (Math.abs(goal - angle) < 0.05) { angle = goal; goal = null }
+          if (Math.abs(goal - angle) < 0.05) { angle = goal; goal = null; aim = null }
         } else if (Math.abs(velocity) > 0.012 && !reduced) {
           angle += velocity * dt
           velocity *= Math.pow(0.9965, dt)
@@ -243,7 +246,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
 
     lay()
     // It arrives turning, from the first app round to the one it opens on. (Not when motion is reduced.)
-    if (!reduced && chosen > 1) { const to = rest(chosen); angle = rest(1) + 40; draw(); goal = to }
+    if (!reduced && chosen > 1) { const to = rest(chosen); aim = chosen; angle = rest(1) + 40; draw(); goal = to }
     frame = requestAnimationFrame(tickFrame)
     return () => { off.abort(); cancelAnimationFrame(frame); void audio?.close() }
   }, [])
