@@ -66,6 +66,8 @@ html.bahia-route body::before { display: none; }
 .b-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; font-stretch: 112%; letter-spacing: -.02em; }
 .b-brand svg { color: var(--accent); transition: transform .8s var(--ease); }
 .b-brand:hover svg { transform: rotate(-8deg) scale(1.06); }
+.b-brand-dial { display: block; width: 36px; height: 36px; flex: none; transition: transform .8s var(--ease); }
+.b-brand:hover .b-brand-dial { transform: rotate(30deg) scale(1.06); }
 .b-nav-links { display: flex; gap: 34px; font-size: 14px; color: var(--text-2); }
 .b-nav-links a { position: relative; transition: color .3s; }
 .b-nav-links a:hover { color: var(--text); }

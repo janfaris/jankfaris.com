@@ -4,7 +4,6 @@ import './bahia.css'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react'
-import { JFMark } from '../JFMark'
 import type { Lang } from '../content'
 import { formatNoteNumber, posts, type Post } from '../posts'
 import { postsEs } from '../posts.es'
@@ -455,7 +454,8 @@ export default function BahiaPage({ lang = 'en' }: { lang?: Lang }) {
 
     <header className="b-nav" ref={nav}>
       <Link className="b-brand" to={home} aria-label="Jan Faris" onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })}>
-        <JFMark size={30} />
+        {/* The maker's mark in place of the JF monogram (Jan, 2026-11-28); the small drawing, as the kit says under 120 px. */}
+        <img className="b-brand-dial" src="/dial/dial-mid.svg" width={36} height={36} alt="" />
         <span>Jan Faris</span>
       </Link>
       <nav className="b-nav-links" aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>{links}</nav>
