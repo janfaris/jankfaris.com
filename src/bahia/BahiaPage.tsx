@@ -546,7 +546,11 @@ export default function BahiaPage({ lang = 'en' }: { lang?: Lang }) {
     {diagnostics && <Diagnostics input={input} renderer={renderer} reduced={reduced} />}
     <footer className="b-footer">
       <div className="b-wrap b-footer-row">
-        <p>{t.footer}</p>
+        <div className="b-footer-sign">
+          {/* The maker's mark (docs/maker-mark.md): the dial with no number, since this is Jan's own site and not one app. */}
+          <img className="b-dial" src="/dial/dial.svg" width={120} height={120} alt={lang === 'es' ? 'El sello de Jan Faris' : "Jan Faris's maker's mark"} />
+          <p>{t.footer}</p>
+        </div>
         <nav aria-label={lang === 'es' ? 'Redes' : 'Social'}>
           {socials.map(social => <a key={social.label} href={social.href} target="_blank" rel="noreferrer">{social.label}</a>)}
           <button className="b-motion-switch" type="button" aria-pressed={reduced} onClick={() => { writeReducedPreference(!reduced); setReduced(!reduced) }}>
