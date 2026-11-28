@@ -95,10 +95,9 @@ export default function DialMap({ lang }: { lang: Lang }) {
     }
 
     // Touch: a short buzz for each tick and a longer one when an app settles. Android has a way to ask for it
-    // (navigator.vibrate). An iPhone has none. From iOS 17.4 to 26.4 flipping a hidden switch by script made Safari
-    // tap the phone; 26.5 closed that (reported as WebKit bug 309082), so there the dial itself is silent to the
-    // hand and only the two arrows, which are real switches under the finger, tap back.
-    const flip = find<HTMLLabelElement>('.dm-haptic')
+    // (navigator.vibrate). An iPhone has none: since iOS 26.5 Safari taps the phone only when a finger itself flips
+    // a real switch, so the dial is silent to the hand there and only the two arrows, which are switches under the
+    // finger, can tap back. (Flipping a hidden switch by script used to work; it no longer does, and it is gone.)
     let lastBuzz = 0
     const buzz = (length: number) => {
       if (!felt || reduced) return
@@ -107,7 +106,6 @@ export default function DialMap({ lang }: { lang: Lang }) {
       lastBuzz = now
       try {
         if (typeof navigator.vibrate === 'function') navigator.vibrate(length)
-        else flip.click()
       } catch { /* no touch feedback here */ }
     }
 
@@ -355,13 +353,12 @@ export default function DialMap({ lang }: { lang: Lang }) {
       </svg>
     </div>
     <div className="dm-pointer" aria-hidden="true"><i /></div>
-    <label className="dm-haptic" aria-hidden="true"><input type="checkbox" tabIndex={-1} {...{ switch: '' }} /></label>
     <div className="dm-steps">
       {/* Each arrow is a real switch filling its circle, unseen: since iOS 26.5 Safari taps the phone only for a
           switch a finger itself flips, never for one flipped by script. A browser without switches sees a checkbox,
           and either way flipping it steps the dial. */}
-      <label className="dm-step"><input type="checkbox" aria-label={t.prev} onChange={() => stepBy.current(-1)} {...{ switch: '' }} /><span aria-hidden="true">‹</span></label>
-      <label className="dm-step"><input type="checkbox" aria-label={t.next} onChange={() => stepBy.current(1)} {...{ switch: '' }} /><span aria-hidden="true">›</span></label>
+      <span className="dm-step"><span aria-hidden="true">‹</span><input type="checkbox" aria-label={t.prev} onChange={() => stepBy.current(-1)} {...{ switch: '' }} /></span>
+      <span className="dm-step"><span aria-hidden="true">›</span><input type="checkbox" aria-label={t.next} onChange={() => stepBy.current(1)} {...{ switch: '' }} /></span>
     </div>
     <span className={`dm-hint${touched ? ' is-gone' : ''}`}>{wide ? t.hintWide : t.hintNarrow}</span>
   </div>

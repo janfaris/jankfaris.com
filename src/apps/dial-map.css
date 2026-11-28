@@ -49,7 +49,6 @@ html.dial-route, html.dial-route body { overflow: hidden; overscroll-behavior: n
 @keyframes dm-lock { 0% { transform: scale(1.014); } 100% { transform: none; } }
 .dm-ripple { fill: none; stroke: #fff; stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: dm-ripple .7s ease-out forwards; pointer-events: none; }
 @keyframes dm-ripple { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(2.3); } }
-.dm-haptic { position: fixed; left: -100px; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 .dm-dial { display: block; width: 100%; height: 100%; overflow: visible; transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); transition: transform .25s ease-out; filter: drop-shadow(0 30px 60px rgba(0, 0, 0, .65)); }
 .dm-num circle { transition: r .35s cubic-bezier(.34, 1.56, .64, 1); }
 .dm-num.is-on circle { r: 66px; }
@@ -79,7 +78,7 @@ html.dial-route, html.dial-route body { overflow: hidden; overscroll-behavior: n
 }
 .dm-step { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 50%; background: rgba(2, 6, 12, .55); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; overflow: hidden; }
 /* The same overlay the ios-haptics library lays over a button (v3): a full-size, unseen switch the finger lands on. */
-.dm-step input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; clip-path: inset(0 round 999px); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.dm-step input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; clip-path: inset(0 round 999px); touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: auto; -webkit-user-select: auto; z-index: 1; }
 .dm-step:has(input:focus-visible) { outline: 2px solid var(--tint); outline-offset: 3px; }
 .dm-hint { position: absolute; z-index: 5; font: 500 11px/1 'Geist Mono Variable', 'Geist Mono', ui-monospace, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); transition: opacity .5s; }
 .dm-hint.is-gone { opacity: 0; }
