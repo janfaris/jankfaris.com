@@ -44,6 +44,27 @@ export type SmallProject = {
 
 export const featured: FeaturedProject[] = [
   {
+    name: 'Dink Club',
+    link: 'https://playdinkclub.com',
+    linkLabel: { en: 'Open Dink Club', es: 'Abrir Dink Club' },
+    meta: { en: 'Game · App Store · 2026', es: 'Juego · App Store · 2026' },
+    body: {
+      en: 'Pickleball for iPhone at a beach club. Climb a ladder of eight rivals, or play your friends online, one against one or in pairs.',
+      es: 'Pickleball para iPhone en un club de playa. Sube una escalera de ocho rivales o juega online con tus panas, uno contra uno o en parejas.',
+    },
+    note: {
+      en: 'Free on the App Store. Clip recorded in the game.',
+      es: 'Gratis en el App Store. Clip grabado en el juego.',
+    },
+    tech: ['Unity 6', 'Cloudflare Workers', 'Game Center'],
+    video: { src: '/demos/dinkclub.mp4', poster: '/demos/dinkclub.jpg' },
+    tint: '#ffe34d',
+    stats: [
+      { value: '8', label: { en: 'rivals on the ladder', es: 'rivales en la escalera' } },
+      { value: 'Nº 7', label: { en: 'of the iPhone apps I’ve started', es: 'de las apps de iPhone que he empezado' } },
+    ],
+  },
+  {
     name: 'PÚBLICO',
     link: 'https://publicopr.com',
     linkLabel: { en: 'Open PÚBLICO', es: 'Abrir PÚBLICO' },
@@ -284,11 +305,11 @@ const en = {
   },
   work: {
     title: 'Things I’ve shipped.',
-    sub: 'Eleven products built end to end. Two on npm, one on the App Store, and two in public beta.',
+    sub: 'Twelve products built end to end. Two on npm, two on the App Store, and two in public beta.',
     stats: [
-      { value: '11', label: 'products shipped' },
+      { value: '12', label: 'products shipped' },
       { value: '2', label: 'npm packages' },
-      { value: '1', label: 'App Store app' },
+      { value: '2', label: 'App Store apps' },
     ],
     also: 'Also shipped',
     pipeline: 'How it works',
@@ -344,11 +365,11 @@ const es: typeof en = {
   },
   work: {
     title: 'Lo que he lanzado.',
-    sub: 'Once productos de principio a fin. Dos en npm, uno en el App Store y dos en beta pública.',
+    sub: 'Doce productos de principio a fin. Dos en npm, dos en el App Store y dos en beta pública.',
     stats: [
-      { value: '11', label: 'productos lanzados' },
+      { value: '12', label: 'productos lanzados' },
       { value: '2', label: 'paquetes npm' },
-      { value: '1', label: 'app en el App Store' },
+      { value: '2', label: 'apps en el App Store' },
     ],
     also: 'También lancé',
     pipeline: 'Cómo funciona',
