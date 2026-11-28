@@ -61,7 +61,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
     if (!root) return
     const find = <T extends Element>(selector: string) => root.querySelector(selector) as T
     const box = find<HTMLDivElement>('.dm-box'), dial = find<SVGSVGElement>('.dm-dial'), spin = find<SVGGElement>('.dm-spin')
-    const info = find<HTMLElement>('.dm-info'), pointer = find<HTMLDivElement>('.dm-pointer')
+    const info = find<HTMLElement>('.dm-info'), pointer = find<HTMLDivElement>('.dm-pointer'), hint = find<HTMLElement>('.dm-hint')
     const upright = Array.from(root.querySelectorAll<SVGGraphicsElement>('[data-up]')).map(node => [node, node.dataset.x, node.dataset.y] as const)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const off = new AbortController()
@@ -148,6 +148,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
         cx = w - visible + size / 2; cy = h / 2; mark = 180
         Object.assign(info.style, { width: `${w - visible - 24}px`, height: `${h}px`, paddingTop: '84px', paddingBottom: '48px', paddingLeft: 'max(6vw, 28px)' })
         Object.assign(pointer.style, { left: `${cx - size / 2 + 6}px`, top: `${cy}px`, transform: 'rotate(-90deg)' })
+        hint.style.top = ''
         root.style.setProperty('--gx', '82%'); root.style.setProperty('--gy', '50%')
       } else {
         size = Math.min(w * 1.62, h * 1.05)
@@ -155,6 +156,8 @@ export default function DialMap({ lang }: { lang: Lang }) {
         cx = w / 2; cy = h - visible + size / 2; mark = -90
         Object.assign(info.style, { width: `${w}px`, height: `${h - visible - 30}px`, paddingTop: '58px', paddingBottom: '0', paddingLeft: '' })
         Object.assign(pointer.style, { left: `${cx}px`, top: `${cy - size / 2 + 6}px`, transform: 'none' })
+        // The hint goes in the corner the dial's curve leaves empty, level with its top.
+        hint.style.top = `${h - visible + 8}px`
         root.style.setProperty('--gx', '50%'); root.style.setProperty('--gy', '92%')
       }
       Object.assign(box.style, { left: `${cx - size / 2}px`, top: `${cy - size / 2}px`, width: `${size}px`, height: `${size}px` })
