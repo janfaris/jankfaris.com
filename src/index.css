@@ -17,14 +17,14 @@
   --text-mute: oklch(61% 0.026 265);
 
   /* Atlantic blue — the single interaction accent */
-  --indigo:      #4195f5;
-  --indigo-soft: #78b8ff;
-  --indigo-deep: #1e64bc;
+  --indigo:      #6F83FF;
+  --indigo-soft: #8794FF;
+  --indigo-deep: #2438E8;
   /* Peak colour for the dot-map glint. On the dark canvas a lit dot reads by
      getting brighter; on the light canvas it has to get deeper instead. */
-  --glint:       #80bdff;
+  --glint:       #8794FF;
   --accent-ink:  oklch(98% 0.004 265);
-  --focus:       #80bdff;
+  --focus:       #8794FF;
 
   /* Hairlines */
   --hairline:        oklch(93% 0.006 265 / 0.08);
@@ -67,12 +67,12 @@
   --text-dim:  oklch(42% 0.018 265);
   --text-mute: oklch(53% 0.024 265);
 
-  --indigo:      #246cca;
-  --indigo-soft: #2c73bc;
-  --indigo-deep: #155bad;
-  --glint:       #205fa8;
+  --indigo:      #2438E8;
+  --indigo-soft: #3D50F0;
+  --indigo-deep: #1B2BC2;
+  --glint:       #2438E8;
   --accent-ink:  oklch(99% 0.003 265);
-  --focus:       #205fa8;
+  --focus:       #2438E8;
 
   --hairline:        oklch(16% 0.008 265 / 0.08);
   --hairline-strong: oklch(16% 0.008 265 / 0.14);

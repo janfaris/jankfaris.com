@@ -3,7 +3,6 @@ import { useEffect } from 'react'
 import './index.css'
 import './App.css'
 import { formatNoteNumber, getPost } from './posts'
-import { JFMark } from './JFMark.tsx'
 import { ShipNoteShare } from './ShipNoteShare.tsx'
 
 // Tiny markdown renderer for our limited subset.
@@ -98,7 +97,7 @@ export default function Post() {
 
       <footer className="footer container">
         <Link to="/" className="foot-mark">
-          <JFMark size={20} />
+          <img className="foot-dial" src="/dial/dial-tiny.svg" width={24} height={24} alt="Jan Faris" />
           <span>· 2026</span>
         </Link>
         <span className="foot-text">

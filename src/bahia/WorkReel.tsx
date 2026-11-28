@@ -144,7 +144,7 @@ function Panel({ project, lang, reduced }: { project: FeaturedProject; lang: Lan
       {project.route && <RouteBoard stops={project.route} />}
     </div>
     <div className="b-panel-info">
-      <p className="b-meta">{project.meta[lang]}</p>
+      <p className="b-meta">{project.number && <span className="b-no">Nº {project.number}</span>}{project.meta[lang]}</p>
       <p className="b-panel-body">{project.body[lang]}</p>
       {project.note && <p className="b-panel-note">{project.note[lang]}</p>}
       {project.stats && <dl className="b-panel-stats">
@@ -243,6 +243,7 @@ export function WorkReel({ lang, reduced }: { lang: Lang; reduced: boolean }) {
         <div className="b-work-intro">
           <h2 className="b-h2" id="b-work-title"><Scramble text={t.work.title} /></h2>
           <p className="b-lede">{t.work.sub}</p>
+          <p className="b-numbers">{t.work.numbers}</p>
           <dl className="b-proof">
             {t.work.stats.map(stat => <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}
           </dl>
@@ -257,7 +258,7 @@ export function WorkReel({ lang, reduced }: { lang: Lang; reduced: boolean }) {
               </div>
               <div>
                 <h4>{project.name}</h4>
-                <p className="b-meta">{project.meta[lang]}</p>
+                <p className="b-meta">{project.number && <span className="b-no">Nº {project.number}</span>}{project.meta[lang]}</p>
                 <p>{project.body[lang]}</p>
                 <a className="b-link" href={project.link} target="_blank" rel="noreferrer">{project.linkLabel[lang]}<ArrowUpRight size={15} strokeWidth={1.75} /></a>
               </div>

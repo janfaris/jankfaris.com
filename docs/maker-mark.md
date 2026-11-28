@@ -16,3 +16,17 @@ The files here are copies. The source, the rules and the app numbers are in `~/d
 
 For a site whose security rules allow no inline styles (playdinkclub.com), do not load the tag: paste the static
 snippet from the kit and its CSS, as that site's footer does.
+
+## The site's own blue (2026-11-28)
+
+Jan asked for the site's blue to match the mark. Two values, because ultramarine is too dark to read on the dark pages:
+
+| Use | Value | Where |
+|---|---|---|
+| Fills that carry white words (buttons, selection) | `#2438E8` | `--accent` in `src/bahia/bahia.css`; `--indigo-deep` (dark) and `--indigo` (light) in `src/index.css` |
+| Words, icons, focus rings and thin lines on dark | `#6F83FF` (6.2:1 on the homepage's night) | `--accent-text` in bahia.css; `--indigo` (dark) in index.css |
+
+The homepage's particle field and the panels' cyan glints were left as they were: they are the bay, not the brand colour.
+
+Each iPhone app's number shows beside its meta line (`number` in `src/bahia/copy.ts`), with one sentence under the work
+heading that explains the gaps. `scripts/make-og.mjs` draws the share picture with the dial.

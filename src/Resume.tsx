@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import './index.css'
 import './App.css'
-import { JFMark } from './JFMark.tsx'
 import { HeroField } from './HeroField.tsx'
 import { content as siteContent, type Lang } from './content'
 
@@ -297,7 +296,7 @@ export default function Resume({ lang = 'en' }: Props) {
 
         <footer className="footer">
           <span className="foot-mark">
-            <JFMark size={20} />
+            <img className="foot-dial" src="/dial/dial-tiny.svg" width={24} height={24} alt="Jan Faris" />
             <span>· 2026</span>
           </span>
           <span className="foot-text">

@@ -12,6 +12,8 @@ export type NotchLine = { say: string; did: string; effect: 'bigger' | 'center' 
 
 export type FeaturedProject = {
   name: string
+  /** An iPhone app's number in the order Jan started them (the maker's mark; ~/dink-club/marketing/jan-mark/apps.json). */
+  number?: number
   link: string
   linkLabel: Text
   meta: Text
@@ -34,6 +36,7 @@ export type FeaturedProject = {
 
 export type SmallProject = {
   name: string
+  number?: number
   link: string
   linkLabel: Text
   meta: Text
@@ -45,6 +48,7 @@ export type SmallProject = {
 export const featured: FeaturedProject[] = [
   {
     name: 'Dink Club',
+    number: 7,
     link: 'https://playdinkclub.com',
     linkLabel: { en: 'Open Dink Club', es: 'Abrir Dink Club' },
     meta: { en: 'Game · App Store · 2026', es: 'Juego · App Store · 2026' },
@@ -61,11 +65,12 @@ export const featured: FeaturedProject[] = [
     tint: '#ffe34d',
     stats: [
       { value: '8', label: { en: 'rivals on the ladder', es: 'rivales en la escalera' } },
-      { value: 'Nº 7', label: { en: 'of the iPhone apps I’ve started', es: 'de las apps de iPhone que he empezado' } },
+      { value: '1v1 · 2v2', label: { en: 'online with friends', es: 'online con tus panas' } },
     ],
   },
   {
     name: 'PÚBLICO',
+    number: 4,
     link: 'https://publicopr.com',
     linkLabel: { en: 'Open PÚBLICO', es: 'Abrir PÚBLICO' },
     meta: { en: 'Game · TestFlight beta · 2026', es: 'Juego · Beta en TestFlight · 2026' },
@@ -88,6 +93,7 @@ export const featured: FeaturedProject[] = [
   },
   {
     name: 'Helm',
+    number: 6,
     link: 'https://helm-relay.kept-opaque-relay-cloudflare.workers.dev',
     linkLabel: { en: 'Open Helm', es: 'Abrir Helm' },
     meta: { en: 'iPhone + Mac app · Private beta · 2026', es: 'App para iPhone y Mac · Beta privada · 2026' },
@@ -100,7 +106,7 @@ export const featured: FeaturedProject[] = [
       es: 'Beta privada en TestFlight. Pide Face ID en cada sesión, y un iPhone nuevo no se conecta hasta que lo apruebas desde tu Mac.',
     },
     tech: ['Swift', 'ScreenCaptureKit', 'HEVC', 'Cloudflare Workers', 'Computer-use agent'],
-    helm: { say: { en: 'Hey Helm, answer Ana’s email', es: 'Hey Helm, contesta el email de Ana' } },
+    helm: { say: { en: 'Hey Helm, answer Luis’s email', es: 'Hey Helm, contesta el email de Luis' } },
   },
   {
     name: 'Intent',
@@ -186,6 +192,7 @@ export const featured: FeaturedProject[] = [
 export const alsoShipped: SmallProject[] = [
   {
     name: 'Janga',
+    number: 3,
     link: 'https://apps.apple.com/us/app/janga/id6744530407',
     linkLabel: { en: 'View on the App Store', es: 'Ver en el App Store' },
     meta: { en: 'iOS app · 2025', es: 'App iOS · 2025' },
@@ -285,15 +292,16 @@ export const socials = [
 
 const en = {
   metaTitle: 'Jan Faris | AI engineer in Puerto Rico',
-  metaDescription: 'Lead AI Engineer at Cencora, previously Microsoft. Building AI products from San Juan, Puerto Rico.',
+  metaDescription: 'Jan Faris ships real products with AI agents from San Juan, Puerto Rico: Dink Club, PÚBLICO, Helm and more. Lead AI Engineer at Cencora, previously Microsoft.',
   skip: 'Skip to content',
   nav: { work: 'Work', notes: 'Ship Notes', resume: 'Résumé', menu: 'Menu', close: 'Close menu', switchLabel: 'Leer en español', switchTo: 'ES' },
   sound: { on: 'Sound on', off: 'Sound off', label: 'Night sounds: coquís and waves' },
   hello: 'Say hello',
   hero: {
     eyebrow: 'AI engineer in San Juan, Puerto Rico',
-    sub: 'I build AI products that hold up in the real world. Lead AI Engineer at Cencora, previously Microsoft.',
+    sub: 'I ship real products with AI agents, and share what works and what breaks. Lead AI Engineer at Cencora, previously Microsoft.',
     work: 'See the work',
+    follow: 'Follow the build on X',
   },
   island: {
     steps: [
@@ -306,6 +314,7 @@ const en = {
   work: {
     title: 'Things I’ve shipped.',
     sub: 'Twelve products built end to end. Two on npm, two on the App Store, and two in public beta.',
+    numbers: 'My iPhone apps carry a number, in the order I started them. Seven so far. Three reached the App Store; the first, from 2020, isn’t shown here.',
     stats: [
       { value: '12', label: 'products shipped' },
       { value: '2', label: 'npm packages' },
@@ -345,14 +354,15 @@ const en = {
 
 const es: typeof en = {
   metaTitle: 'Jan Faris | Ingeniero de IA en Puerto Rico',
-  metaDescription: 'Lead AI Engineer en Cencora, antes en Microsoft. Construyendo productos de IA desde San Juan, Puerto Rico.',
+  metaDescription: 'Jan Faris lanza productos reales con agentes de IA desde San Juan, Puerto Rico: Dink Club, PÚBLICO, Helm y más. Lead AI Engineer en Cencora, antes en Microsoft.',
   skip: 'Saltar al contenido',
   nav: { work: 'Trabajo', notes: 'Ship Notes', resume: 'Résumé', menu: 'Menú', close: 'Cerrar menú', switchLabel: 'Read in English', switchTo: 'EN' },
   sound: { on: 'Sonido sí', off: 'Sonido no', label: 'Sonidos de noche: coquíes y olas' },
   hello: 'Hablemos',
   hero: {
     eyebrow: 'Ingeniero de IA en San Juan, Puerto Rico',
-    sub: 'Construyo productos de IA que funcionan en el mundo real. Lead AI Engineer en Cencora, antes en Microsoft.',
+    sub: 'Lanzo productos reales con agentes de IA y cuento lo que funciona y lo que se rompe. Lead AI Engineer en Cencora, antes en Microsoft.',
+    follow: 'Sigue el build en X',
     work: 'Ver el trabajo',
   },
   island: {
@@ -366,6 +376,7 @@ const es: typeof en = {
   work: {
     title: 'Lo que he lanzado.',
     sub: 'Doce productos de principio a fin. Dos en npm, dos en el App Store y dos en beta pública.',
+    numbers: 'Mis apps de iPhone llevan un número, en el orden en que las empecé. Van siete. Tres llegaron al App Store; la primera, de 2020, no está aquí.',
     stats: [
       { value: '12', label: 'productos lanzados' },
       { value: '2', label: 'paquetes npm' },

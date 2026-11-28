@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import './index.css'
 import './App.css'
 import { formatNoteNumber, posts } from './posts'
-import { JFMark } from './JFMark.tsx'
 
 export default function Writing() {
   return (
@@ -39,7 +38,7 @@ export default function Writing() {
 
         <footer className="footer">
           <Link to="/" className="foot-mark">
-            <JFMark size={20} />
+            <img className="foot-dial" src="/dial/dial-tiny.svg" width={24} height={24} alt="Jan Faris" />
             <span>· 2026</span>
           </Link>
           <span className="foot-text">

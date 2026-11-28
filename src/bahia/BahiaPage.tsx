@@ -491,6 +491,7 @@ export default function BahiaPage({ lang = 'en' }: { lang?: Lang }) {
               <a className="b-btn b-btn-primary" href="#work" onClick={goToWork} data-magnetic><Scramble text={t.hero.work} /><ArrowDown size={16} strokeWidth={2} aria-hidden="true" /></a>
               <a className="b-btn b-btn-ghost" href={LINKEDIN} target="_blank" rel="noreferrer" data-magnetic><Scramble text={t.hello} /></a>
             </div>
+            <p className="b-hero-follow b-reveal"><a className="b-link" href="https://x.com/jankfaris" target="_blank" rel="noreferrer">{t.hero.follow}<ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" /></a></p>
           </div>
         </div>
         <KineticName reduced={reduced} />

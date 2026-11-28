@@ -3,7 +3,6 @@ import './index.css'
 import './App.css'
 import { formatNoteNumber } from './posts'
 import { postsEs } from './posts.es'
-import { JFMark } from './JFMark.tsx'
 
 export default function WritingEs() {
   return (
@@ -40,7 +39,7 @@ export default function WritingEs() {
 
         <footer className="footer">
           <Link to="/es" className="foot-mark">
-            <JFMark size={20} />
+            <img className="foot-dial" src="/dial/dial-tiny.svg" width={24} height={24} alt="Jan Faris" />
             <span>· 2026</span>
           </Link>
           <span className="foot-text">

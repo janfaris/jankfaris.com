@@ -4,7 +4,6 @@ import './index.css'
 import './App.css'
 import { getPostEs } from './posts.es'
 import { formatNoteNumber } from './posts'
-import { JFMark } from './JFMark.tsx'
 import { ShipNoteShare } from './ShipNoteShare.tsx'
 
 function renderMarkdown(body: string) {
@@ -90,7 +89,7 @@ export default function PostEs() {
 
       <footer className="footer container">
         <Link to="/es" className="foot-mark">
-          <JFMark size={20} />
+          <img className="foot-dial" src="/dial/dial-tiny.svg" width={24} height={24} alt="Jan Faris" />
           <span>· 2026</span>
         </Link>
         <span className="foot-text">

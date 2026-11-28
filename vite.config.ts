@@ -16,7 +16,7 @@ function routes(): RouteMeta[] {
   const pair = (en: string): [string, string] => [en, en === '/' ? '/es' : `/es${en}`]
   return [
     { path: '/', pair: pair('/') },
-    { path: '/es', title: 'Jan Faris | Ingeniero de IA en Puerto Rico', description: 'Lead AI Engineer en Cencora, antes en Microsoft. Construyendo productos de IA desde San Juan, Puerto Rico.', pair: pair('/') },
+    { path: '/es', title: 'Jan Faris | Ingeniero de IA en Puerto Rico', description: 'Jan Faris lanza productos reales con agentes de IA desde San Juan, Puerto Rico: Dink Club, PÚBLICO, Helm y más. Lead AI Engineer en Cencora, antes en Microsoft.', pair: pair('/') },
     { path: '/writing', title: 'Ship Notes — Jan Faris', description: 'Numbered field notes on AI products, developer tools, and Spanish-first software from production.', pair: pair('/writing') },
     { path: '/es/writing', title: 'Ship Notes — Jan Faris', description: 'Notas numeradas sobre productos de IA, herramientas para developers y software en español.', pair: pair('/writing') },
     ...posts.map(post => ({ path: `/writing/${post.slug}`, title: `${post.title} — Jan Faris`, description: post.description, pair: spanish.has(post.slug) ? pair(`/writing/${post.slug}`) : undefined })),

@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './index.css'
 import './App.css'
-import { JFMark } from './JFMark.tsx'
 
 type Language = 'en' | 'es'
 type Answer = 'yes' | 'not-yet'
@@ -313,7 +312,7 @@ export default function AiReadiness({ lang = 'en' }: { lang?: Language }) {
 
       <footer className="footer readiness-footer">
         <Link to={homePath} className="foot-mark">
-          <JFMark size={20} />
+          <img className="foot-dial" src="/dial/dial-tiny.svg" width={24} height={24} alt="Jan Faris" />
           <span>· 2026</span>
         </Link>
         <span className="foot-text">
