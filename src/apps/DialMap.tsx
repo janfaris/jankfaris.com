@@ -157,7 +157,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
         Object.assign(info.style, { width: `${w}px`, height: `${h - visible - 30}px`, paddingTop: '58px', paddingBottom: '0', paddingLeft: '' })
         Object.assign(pointer.style, { left: `${cx}px`, top: `${cy - size / 2 + 6}px`, transform: 'none' })
         // The hint goes in the corner the dial's curve leaves empty, level with its top.
-        hint.style.top = `${h - visible + 8}px`
+        hint.style.top = `${h - visible - 9}px`
         root.style.setProperty('--gx', '50%'); root.style.setProperty('--gy', '92%')
       }
       Object.assign(box.style, { left: `${cx - size / 2}px`, top: `${cy - size / 2}px`, width: `${size}px`, height: `${size}px` })
