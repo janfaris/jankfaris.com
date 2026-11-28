@@ -24,7 +24,7 @@ const BayBackdrop = lazy(() => import('./BayBackdrop'))
 const MAILTO = `mailto:${EMAIL}?subject=Hola%20Jan`
 // "Say hello" goes to LinkedIn; email stays one tap away in the contact section.
 const LINKEDIN = 'https://www.linkedin.com/in/jan-faris-garcia'
-const NOTE_NUMBERS = [8, 7, 4, 1]
+const NOTE_NUMBERS = [9, 8, 7, 4]
 const staticMap = coastPaths(1000, 400)
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
@@ -491,7 +491,10 @@ export default function BahiaPage({ lang = 'en' }: { lang?: Lang }) {
               <a className="b-btn b-btn-primary" href="#work" onClick={goToWork} data-magnetic><Scramble text={t.hero.work} /><ArrowDown size={16} strokeWidth={2} aria-hidden="true" /></a>
               <a className="b-btn b-btn-ghost" href={LINKEDIN} target="_blank" rel="noreferrer" data-magnetic><Scramble text={t.hello} /></a>
             </div>
-            <p className="b-hero-follow b-reveal"><a className="b-link" href="https://x.com/jankfaris" target="_blank" rel="noreferrer">{t.hero.follow}<ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" /></a></p>
+            <p className="b-hero-follow b-reveal">
+              <a className="b-link" href="https://x.com/jankfaris" target="_blank" rel="noreferrer">{t.hero.follow}<ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" /></a>
+              <Link className="b-link" to="/writing/shipping-a-game-with-an-agent">{t.hero.how}<ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
+            </p>
           </div>
         </div>
         <KineticName reduced={reduced} />

@@ -15,6 +15,65 @@ export function formatNoteNumber(noteNumber: number) {
 
 export const posts: Post[] = [
   {
+    slug: 'shipping-a-game-with-an-agent',
+    noteNumber: 9,
+    title: 'Shipping an iPhone game with an AI agent, from my phone',
+    description:
+      'The actual setup behind Dink Club: Claude Code on a Mac at home, steered from my phone, and the release gate that decides what ships.',
+    socialHook: 'The agent writes the code. A script decides if it ships.',
+    date: 'November 2026',
+    readTime: '3 min',
+    body: `## The short version
+
+I'd never made a video game. Two weeks later Dink Club was on the App Store: 3D pickleball for iPhone, 1v1 and 2v2 online.
+
+An AI agent wrote most of the code. I steered it from my phone.
+
+## The setup
+
+Claude Code runs on my Mac at home. I talk to it from my phone over Remote Control.
+
+It builds the Unity game, runs the iPhone simulator, uploads to TestFlight and deploys the server.
+
+It has to be a Mac. Xcode doesn't run anywhere else.
+
+## The agent writes the code. A script decides if it ships.
+
+Every build runs a release gate of about 25 minutes: 245 tests, 18 onboarding flows, a fresh install, old player saves loading, and a full match.
+
+No pass on record, the archive script refuses to build.
+
+It blocked a build the week I wrote this. I'd changed one rule: day 2's gift is a free hat now, not 20 coins. 245 tests passed. One onboarding check still expected the coins.
+
+The agent wrote the change. The gate caught what it forgot.
+
+## Why the gate exists
+
+A build once looked perfect in the Unity Editor. On real phones the rooftop court had a white glare and a skyline with no windows.
+
+Now every build gets rendered in the simulator and measured before it can ship.
+
+## The best trick so far: marketing footage
+
+The game is deterministic, so the agent played 4,000 full matches in 55 seconds without drawing a frame, found the best real match point, and filmed that exact point.
+
+10-9. Perfect, perfect, on fire, winner.
+
+## What I didn't want to hear
+
+Most players weren't coming back after day one.
+
+The same night it built a reason to come back tomorrow, and reminders that actually reach people. Now we see if it works.
+
+## What still waits for me
+
+Everything public. Uploads, releases, server deploys, this note. The agent drafts, I say yes.
+
+That's what makes it safe to run from my phone.
+
+[Dink Club](https://playdinkclub.com) is free on the App Store. It's Nº 7: I've started seven iPhone apps and three made it to the store. Each one gets a number now.`,
+  },
+  {
     slug: 'resend-supabase-tracked-email',
     noteNumber: 8,
     title: 'Resend + Supabase: making every email a tracked API call',

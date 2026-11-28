@@ -302,6 +302,7 @@ const en = {
     sub: 'I ship real products with AI agents, and share what works and what breaks. Lead AI Engineer at Cencora, previously Microsoft.',
     work: 'See the work',
     follow: 'Follow the build on X',
+    how: 'How I build',
   },
   island: {
     steps: [
@@ -363,6 +364,7 @@ const es: typeof en = {
     eyebrow: 'Ingeniero de IA en San Juan, Puerto Rico',
     sub: 'Lanzo productos reales con agentes de IA y cuento lo que funciona y lo que se rompe. Lead AI Engineer en Cencora, antes en Microsoft.',
     follow: 'Sigue el build en X',
+    how: 'Cómo construyo (en inglés)',
     work: 'Ver el trabajo',
   },
   island: {
