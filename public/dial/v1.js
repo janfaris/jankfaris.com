@@ -36,7 +36,7 @@
     if (size < 28) return `<circle cx="90" cy="90" r="86" fill="${BLUE}" stroke="#fff" stroke-width="3"/><g class="ticks"><circle cx="90" cy="90" r="73" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="5 33.222" stroke-dashoffset="2.5"/></g>${stack(88, 40)}`
     const disc = `<circle cx="90" cy="90" r="83" fill="${BLUE}" stroke="#fff" stroke-width="1.2"/>${TICKS}`
     if (size < 120) return disc + row(90, 36)
-    return disc + `<circle cx="90" cy="90" r="41" fill="none" stroke="#fff" stroke-width=".9" opacity=".6"/><path fill="#fff" d="${RING}"/>` + (n ? row(86, 21) + line('Nº ' + String(n).padStart(2, '0')) : row(90, 23))
+    return disc + `<circle cx="90" cy="90" r="41" fill="none" stroke="#fff" stroke-width=".9" opacity=".6"/><path fill="#fff" d="${RING}"/>` + (n ? row(86.5, 17.5) + line('Nº ' + String(n).padStart(2, '0')) : row(90, 18.5))
   }
   class JFDial extends HTMLElement {
     static observedAttributes = ['n', 'size', 'corner', 'label', 'href']
