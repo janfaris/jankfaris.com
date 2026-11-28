@@ -50,6 +50,25 @@ test('arrow keys and the buttons step one app at a time', async ({ page }) => {
   await expect(page.locator('.dm-clip')).toHaveClass(/is-on/)
 })
 
+test('on a short phone screen nothing sits on top of anything else', async ({ page }) => {
+  // The folded iPhone Duo in Safari, with its toolbars showing: about 376 by 570 (seen 2026-11-28, when the
+  // link button, the arrows and the hint all landed on each other there).
+  await page.setViewportSize({ width: 376, height: 570 })
+  for (const hour of [7, 4]) {
+    await page.goto(`/apps#${hour}`)
+    await expect(page.locator('.dm-go')).toBeVisible({ timeout: 8000 })
+    await page.waitForTimeout(2600)
+    const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!
+    const row = await box('.dm-row'), point = await box('.dm-pointer i'), top = await box('.dm-top'), no = await box('.dm-no')
+    expect(row.y + row.height, `Nº ${hour}: the link row ends above the pointer`).toBeLessThanOrEqual(point.y + 2)
+    expect(no.y, `Nº ${hour}: the words start under the top bar`).toBeGreaterThanOrEqual(top.y + top.height - 2)
+    for (const step of await page.locator('.dm-step').all()) {
+      const b = (await step.boundingBox())!
+      expect(b.y, `Nº ${hour}: an arrow is under the link row`).toBeGreaterThanOrEqual(row.y + row.height)
+    }
+  }
+})
+
 test('an app that was never public shows no name and no link', async ({ page }) => {
   await page.goto('/apps#2')
   await expect(name(page)).toHaveText('Unreleased', { timeout: 8000 })

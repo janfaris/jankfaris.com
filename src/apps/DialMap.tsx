@@ -61,7 +61,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
     if (!root) return
     const find = <T extends Element>(selector: string) => root.querySelector(selector) as T
     const box = find<HTMLDivElement>('.dm-box'), dial = find<SVGSVGElement>('.dm-dial'), spin = find<SVGGElement>('.dm-spin')
-    const info = find<HTMLElement>('.dm-info'), pointer = find<HTMLDivElement>('.dm-pointer'), steps = find<HTMLDivElement>('.dm-steps'), hint = find<HTMLElement>('.dm-hint')
+    const info = find<HTMLElement>('.dm-info'), pointer = find<HTMLDivElement>('.dm-pointer')
     const upright = Array.from(root.querySelectorAll<SVGGraphicsElement>('[data-up]')).map(node => [node, node.dataset.x, node.dataset.y] as const)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const off = new AbortController()
@@ -141,23 +141,20 @@ export default function DialMap({ lang }: { lang: Lang }) {
       const w = window.innerWidth, h = window.innerHeight
       isWide = w >= 860 && w > h
       setWide(isWide)
+      root.classList.toggle('is-wide', isWide)
       if (isWide) {
         size = Math.max(h * 1.3, 760)
         const visible = Math.min(w * 0.44, size * 0.56)
         cx = w - visible + size / 2; cy = h / 2; mark = 180
         Object.assign(info.style, { width: `${w - visible - 24}px`, height: `${h}px`, paddingTop: '84px', paddingBottom: '48px', paddingLeft: 'max(6vw, 28px)' })
         Object.assign(pointer.style, { left: `${cx - size / 2 + 6}px`, top: `${cy}px`, transform: 'rotate(-90deg)' })
-        Object.assign(steps.style, { left: 'max(6vw, 28px)', bottom: '34px', right: 'auto', top: 'auto' })
-        Object.assign(hint.style, { left: 'calc(max(6vw, 28px) + 122px)', bottom: '50px', right: 'auto', top: 'auto' })
         root.style.setProperty('--gx', '82%'); root.style.setProperty('--gy', '50%')
       } else {
         size = Math.min(w * 1.62, h * 1.05)
-        const visible = Math.min(h * 0.4, size * 0.6)
+        const visible = Math.min(h * 0.38, size * 0.6)
         cx = w / 2; cy = h - visible + size / 2; mark = -90
-        Object.assign(info.style, { width: `${w}px`, height: `${h - visible - 26}px`, paddingTop: '64px', paddingBottom: '0', paddingLeft: '' })
+        Object.assign(info.style, { width: `${w}px`, height: `${h - visible - 30}px`, paddingTop: '58px', paddingBottom: '0', paddingLeft: '' })
         Object.assign(pointer.style, { left: `${cx}px`, top: `${cy - size / 2 + 6}px`, transform: 'none' })
-        Object.assign(steps.style, { right: 'max(16px, env(safe-area-inset-right, 0px))', top: `${h - visible - 62}px`, left: 'auto', bottom: 'auto' })
-        Object.assign(hint.style, { left: '22px', top: `${h - visible - 44}px`, right: 'auto', bottom: 'auto' })
         root.style.setProperty('--gx', '50%'); root.style.setProperty('--gy', '92%')
       }
       Object.assign(box.style, { left: `${cx - size / 2}px`, top: `${cy - size / 2}px`, width: `${size}px`, height: `${size}px` })
