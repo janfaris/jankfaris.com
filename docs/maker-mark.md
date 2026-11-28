@@ -1,6 +1,6 @@
 # The maker's mark: the dial
 
-Jan's mark on everything he ships, chosen 2026-11-28: a blue dial (Ultramarine `#2438E8`) with JF, sixty ticks,
+Jan's mark on everything he ships, chosen 2026-11-28: a blue dial (Ultramarine `#2438E8`) with his initials JKFG (Jan Karlo Faris García; JF until he asked for the full name the same day; stacked JK over FG under 28 px), sixty ticks,
 "ANOTHER JAN FARIS APP · SAN JUAN · PUERTO RICO", and each app's number. It replaces the JFKG sticky note
 (the old `badge.js` / `badge.svg`) and the teal favicon. On the homepage the dial also stands at the top beside his name, where the JF monogram was, and in the footer (both his asks of 2026-11-28); the monogram (`src/JFMark.tsx`) remains in the inner pages' footers.
 
