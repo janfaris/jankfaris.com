@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { Lang } from '../content'
 import { appAt, dialCopy, dialStops, nearestStop } from './apps'
 import { Scramble } from '../bahia/Scramble'
+import { HelmMirror } from '../bahia/HelmMirror'
 import './dial-map.css'
 
 /**
@@ -10,6 +11,9 @@ import './dial-map.css'
  * on a phone, the right on a wide screen) and spun by hand. Each iPhone app sits at its own hour in the order Jan
  * started it; whichever stops under the pointer fills the rest of the screen. Only apps that shipped or are hosted are
  * on it, and the dial rests only on them: the other hours (two numbers that never went public, and 8 to 12) pass by.
+ *
+ * Every app has its own stage behind the words (its clip, its picture, or a drawing), its name runs across the night
+ * in rows that slide as the dial turns, and a ring of its colour opens from the pointer when the dial lands on it.
  *
  * The turning is done outside React, on the SVG itself, sixty times a second; React only hears which hour is under
  * the pointer. `#4` in the address opens on that hour.
@@ -30,6 +34,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
   const [shown, setShown] = useState(hourFromAddress)
   const [wide, setWide] = useState(false)
   const [touched, setTouched] = useState(false)
+  const [repeats, setRepeats] = useState(4)
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem('dial-sound') !== 'off')
   const sounding = useRef(soundOn)
   const scene = useRef<HTMLDivElement>(null)
@@ -63,6 +68,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
     const find = <T extends Element>(selector: string) => root.querySelector(selector) as T
     const box = find<HTMLDivElement>('.dm-box'), dial = find<SVGSVGElement>('.dm-dial'), spin = find<SVGGElement>('.dm-spin')
     const info = find<HTMLElement>('.dm-info'), pointer = find<HTMLDivElement>('.dm-pointer'), hint = find<HTMLElement>('.dm-hint')
+    const wall = find<HTMLElement>('.dm-wall'), back = find<HTMLElement>('.dm-bg'), words = find<HTMLElement>('.dm-words')
     const upright = Array.from(root.querySelectorAll<SVGGraphicsElement>('[data-up]')).map(node => [node, node.dataset.x, node.dataset.y] as const)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const off = new AbortController()
@@ -134,6 +140,9 @@ export default function DialMap({ lang }: { lang: Lang }) {
 
     const draw = () => {
       spin.setAttribute('transform', `rotate(${angle} 500 500)`)
+      // The rows of the app's name slide as the dial turns: the row is the name over and over, so it wraps unseen.
+      const period = Number(wall.dataset.period) || 600
+      if (!reduced) wall.style.setProperty('--slide', `${(((angle * 5) % period) + period) % period}`)
       for (const [node, x, y] of upright) node.setAttribute('transform', `rotate(${-angle} ${x} ${y})`)
       const tick = Math.floor(angle / 6)
       if (lastTick !== null && tick !== lastTick && felt) {
@@ -152,8 +161,10 @@ export default function DialMap({ lang }: { lang: Lang }) {
         blip(190, 90, 0.11, 0.2)
         buzz(18)
         box.classList.remove('is-locked')
+        words.classList.remove('is-hit')
         void box.offsetWidth
         box.classList.add('is-locked')
+        words.classList.add('is-hit')
         setShown(now)
         if (felt) window.history.replaceState(null, '', `#${now}`)
       }
@@ -184,6 +195,8 @@ export default function DialMap({ lang }: { lang: Lang }) {
         root.style.setProperty('--gx', '50%'); root.style.setProperty('--gy', '92%')
       }
       Object.assign(box.style, { left: `${cx - size / 2}px`, top: `${cy - size / 2}px`, width: `${size}px`, height: `${size}px` })
+      back.style.setProperty('--px', `${isWide ? cx - size / 2 : cx}px`)
+      back.style.setProperty('--py', `${isWide ? cy : cy - size / 2}px`)
       angle = rest(aim ?? chosen); velocity = 0; goal = null; aim = null
       draw()
     }
@@ -269,10 +282,13 @@ export default function DialMap({ lang }: { lang: Lang }) {
     }, listen)
     window.addEventListener('resize', lay, listen)
 
-    let before = performance.now()
+    let before = performance.now(), lean = 0
     const tickFrame = (now: number) => {
       const dt = Math.min(40, now - before)
       before = now
+      // How fast it is turning, 0 to 1, with the way it turns: the words lean into the spin and the picture pulls in.
+      const speed = reduced ? 0 : Math.max(-1, Math.min(1, velocity * 1.8)) * (goal === null ? 1 : 0)
+      if (Math.abs(speed - lean) > 0.02) { lean += (speed - lean) * 0.35; words.style.setProperty('--v', lean.toFixed(3)); back.style.setProperty('--v', Math.abs(lean).toFixed(3)) }
       if (!held) {
         const start = angle
         if (goal !== null) {
@@ -302,6 +318,22 @@ export default function DialMap({ lang }: { lang: Lang }) {
   const app = appAt(shown) ?? appAt(7)!
   const name = app.name, words = app.words[lang], say = app.say[lang], state = app.state
 
+  // One repeat of the name in a row of the wall, in pixels: the turning wraps the slide on it.
+  useEffect(() => {
+    const wallEl = scene.current?.querySelector<HTMLElement>('.dm-wall'), one = wallEl?.querySelector('b')
+    const measure = () => {
+      if (!wallEl || !one) return
+      const period = Math.max(120, (one as HTMLElement).offsetWidth)
+      wallEl.dataset.period = String(period)
+      wallEl.style.setProperty('--period', String(period))
+      setRepeats(Math.min(12, Math.ceil(wallEl.offsetWidth / period) + 2))     // enough to cover the row while it slides one period
+    }
+    measure()
+    void document.fonts?.ready.then(measure)
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [name])
+
   // The clip of the app under the pointer plays behind everything; the others rest.
   const clip = useRef<HTMLVideoElement>(null)
   useEffect(() => {
@@ -314,10 +346,19 @@ export default function DialMap({ lang }: { lang: Lang }) {
   }, [app])
 
   return <div className="dm" ref={scene} style={{ '--glow': app?.glow ?? '#2438E8' } as React.CSSProperties}>
-    <div className="dm-bg" aria-hidden="true">
-      <div className={`dm-still${app?.still ? ' is-on' : ''}`} style={app?.still ? { backgroundImage: `url(${app.still})` } : undefined} />
-      <video className={`dm-clip${app?.clip ? ' is-on' : ''}`} ref={clip} muted loop playsInline preload="none" />
+    <div className={`dm-bg${app.clip || app.still ? '' : ' is-bare'}`} aria-hidden="true">
+      <div className={`dm-still${app.still ? ' is-on' : ''}`} style={app.still ? { backgroundImage: `url(${app.still})` } : undefined} />
+      <video className={`dm-clip${app.clip ? ' is-on' : ''}`} ref={clip} muted loop playsInline preload="none" />
+      {app.stage === 'helm' && <div className="dm-stage is-helm"><HelmMirror say="" label="" /></div>}
+      {app.stage === 'bolt' && <div className="dm-stage is-bolt" key="bolt"><img src="/demos/flashher-icon.png" alt="" /></div>}
+      {app.stage === 'pins' && <div className="dm-stage is-pins"><i /><i /><i /><b /><b /><b /><b /><b /></div>}
       <div className="dm-veil" />
+      {/* The app's name, over and over, in rows that slide as the dial turns. */}
+      <div className="dm-wall">
+        {[0, 1, 2, 3, 4].map(row => <span key={row}><b>{name}&nbsp;·&nbsp;</b>{`${name}\u00a0·\u00a0`.repeat(repeats)}</span>)}
+      </div>
+      {/* A ring of the app's colour opens from the pointer each time the dial lands. */}
+      <i className="dm-iris" key={shown} />
     </div>
 
     <header className="dm-top">

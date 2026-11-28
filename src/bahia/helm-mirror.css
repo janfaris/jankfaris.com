@@ -1,0 +1,30 @@
+/* Helm's drawing: a Mac mirrored to an iPhone (HelmMirror.tsx). On the homepage's work reel and behind Helm's stop on
+   the dial map. It reads --display, --line-2, --accent-text and --ease from whoever holds it. */
+.b-helm { position: absolute; inset: 0; container-type: inline-size; overflow: hidden; background: radial-gradient(90% 80% at 38% 18%, #0d2440 0%, #050c17 70%); font-family: var(--display); }
+.b-helm-screen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: linear-gradient(160deg, #123a66 0%, #0a1a30 58%, #081322 100%); }
+.b-helm-mac { position: absolute; left: 8cqw; top: 9cqw; width: 58cqw; }
+.b-helm-mac .b-helm-screen { border: clamp(3px, .8cqw, 7px) solid #0b1626; border-radius: clamp(6px, 1.2cqw, 12px); box-shadow: 0 0 0 1px var(--line-2), 0 30px 80px -30px rgba(0, 0, 0, .8); }
+.b-helm-stand { display: block; width: 22%; height: clamp(8px, 3cqw, 26px); margin: 0 auto; background: linear-gradient(#13243a, #08111d); clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); }
+.b-helm-phone { position: absolute; z-index: 1; right: 6cqw; bottom: 10cqw; width: 36cqw; padding: 1.2cqw 3.4cqw; border: 1px solid var(--line-2); border-radius: 4.4cqw; background: #04080e; box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .9), 0 0 70px -24px rgba(111, 131, 255, .45); }
+.b-helm-phone::before { content: ''; position: absolute; left: 1.15cqw; top: 50%; width: .9cqw; height: 5cqw; border-radius: 999px; background: #000; transform: translateY(-50%); }
+.b-helm-phone .b-helm-screen { border-radius: 1.1cqw; }
+.b-helm-menubar { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 3%; height: 6%; padding: 0 3%; background: rgba(5, 12, 23, .55); }
+.b-helm-menubar i { width: 6%; height: 30%; border-radius: 999px; background: rgba(164, 204, 255, .28); }
+.b-helm-menubar i:first-child { width: 3%; background: rgba(164, 204, 255, .5); }
+.b-helm-win { position: absolute; display: flex; flex-direction: column; gap: 7%; overflow: hidden; border: 1px solid rgba(164, 204, 255, .14); border-radius: 4% / 6%; background: #0c1a2c; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .7); }
+.b-helm-win span { flex: none; height: 13%; margin-bottom: 2%; border-bottom: 1px solid rgba(164, 204, 255, .1); background: rgba(164, 204, 255, .07); }
+.b-helm-win i { flex: none; height: 5%; margin: 0 30% 0 8%; border-radius: 999px; background: rgba(164, 204, 255, .14); }
+.b-helm-win i:nth-of-type(odd) { margin-right: 12%; }
+.b-helm-win.is-back { left: 7%; top: 15%; width: 48%; height: 55%; }
+.b-helm-win.is-front { left: 38%; top: 33%; width: 52%; height: 56%; animation: b-helm-focus 7s var(--ease) infinite; }
+.b-helm-cursor { position: absolute; z-index: 1; left: 22%; top: 30%; width: 3.2%; aspect-ratio: 5 / 7; background: #fff; clip-path: polygon(0 0, 0 100%, 28% 76%, 48% 100%, 62% 92%, 44% 70%, 82% 70%); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); animation: b-helm-cursor 7s var(--ease) infinite; }
+.b-helm-tap { position: absolute; left: 64%; top: 60%; width: 16%; aspect-ratio: 1; border: 2px solid rgba(255, 255, 255, .85); border-radius: 50%; background: rgba(255, 255, 255, .18); opacity: 0; transform: translate(-50%, -50%) scale(.4); animation: b-helm-tap 7s ease-out infinite; }
+.b-helm-say { position: absolute; z-index: 2; right: 6cqw; bottom: 3cqw; display: inline-flex; align-items: center; gap: clamp(6px, 1cqw, 10px); margin: 0; padding: clamp(5px, 1cqw, 9px) clamp(10px, 1.8cqw, 16px); border: 1px solid var(--line-2); border-radius: 999px; background: #000; box-shadow: 0 18px 50px -18px rgba(111, 131, 255, .45); font-size: clamp(10px, 1.7cqw, 15px); font-weight: 540; letter-spacing: -.01em; color: var(--text); white-space: nowrap; animation: b-helm-say 7s var(--ease) infinite; }
+.b-helm-say .b-wave i { animation: b-wave .9s ease-in-out infinite; }
+@keyframes b-helm-tap { 0%, 10% { opacity: 0; transform: translate(-50%, -50%) scale(.4); } 13% { opacity: 1; transform: translate(-50%, -50%) scale(.6); } 24%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.35); } }
+@keyframes b-helm-cursor { 0%, 13% { left: 22%; top: 30%; } 27%, 90% { left: 63%; top: 58%; } 100% { left: 22%; top: 30%; } }
+@keyframes b-helm-focus { 0%, 25%, 96%, 100% { border-color: rgba(164, 204, 255, .14); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .7); } 30%, 90% { border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text), 0 14px 40px -12px rgba(111, 131, 255, .6); } }
+@keyframes b-helm-say { 0%, 38% { opacity: 0; transform: translateY(8px); } 44%, 88% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: translateY(8px); } }
+html.bahia-reduced :is(.b-helm-win.is-front, .b-helm-cursor, .b-helm-tap, .b-helm-say, .b-helm-say .b-wave i) { animation: none; }
+html.bahia-reduced .b-helm-win.is-front { border-color: var(--accent-text); box-shadow: 0 0 0 1px var(--accent-text), 0 14px 40px -12px rgba(111, 131, 255, .6); }
+html.bahia-reduced .b-helm-cursor { left: 63%; top: 58%; }

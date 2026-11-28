@@ -19,6 +19,9 @@ export type DialApp = {
   glow: string
   clip?: string
   still?: string
+  /** A drawing to stand behind an app that has no clip: Flashher's own icon, Helm's mirrored Mac, and for Janga,
+   * which finds places to go, pins on a sweep. (Janga's only picture is a title card that repeats its name.) */
+  stage?: 'bolt' | 'helm' | 'pins'
 }
 
 /** Only apps that shipped or are hosted somewhere (Jan, 2026-11-28: "lets just put the ones that are shipped or hosted,
@@ -29,14 +32,14 @@ export const dialApps: DialApp[] = [
     n: 1, name: 'Flashher', year: 2020, state: 'past',
     words: { en: 'Released 2020', es: 'Lanzada en 2020' },
     say: { en: 'My first iPhone app. Released in 2020.', es: 'Mi primera app de iPhone. La lancé en 2020.' },
-    glow: '#2438E8',
+    glow: '#ffc61a', stage: 'bolt',
   },
   {
     n: 3, name: 'Janga', year: 2025, state: 'live',
     words: { en: 'On the App Store', es: 'En el App Store' },
     say: { en: 'Helps people find where to hang out. Live on the App Store.', es: 'Ayuda a encontrar dónde janguear. Disponible en el App Store.' },
     link: 'https://apps.apple.com/us/app/janga/id6744530407', go: { en: 'View Janga', es: 'Ver Janga' },
-    glow: '#7a3df0', still: '/demos/janga.jpg',
+    glow: '#7a3df0', stage: 'pins',
   },
   {
     n: 4, name: 'PÚBLICO', year: 2026, state: 'beta',
@@ -56,7 +59,7 @@ export const dialApps: DialApp[] = [
       es: 'Tu Mac en tu mano. Helm transmite tu Mac a tu iPhone y lo manejas con toques, teclado o voz.',
     },
     link: 'https://helm-relay.kept-opaque-relay-cloudflare.workers.dev', go: { en: 'Open Helm', es: 'Abrir Helm' },
-    glow: '#6F83FF',
+    glow: '#6F83FF', stage: 'helm',
   },
   {
     n: 7, name: 'Dink Club', year: 2026, state: 'live',
