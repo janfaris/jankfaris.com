@@ -30,3 +30,17 @@ The homepage's particle field and the panels' cyan glints were left as they were
 
 Each iPhone app's number shows beside its meta line (`number` in `src/bahia/copy.ts`), with one sentence under the work
 heading that explains the gaps. `scripts/make-og.mjs` draws the share picture with the dial.
+
+## The dial map: /apps (2026-11-28)
+
+`src/apps/DialMap.tsx` (+ `apps.ts`, `dial-map.css`), at `/apps` and `/es/apps`: the mark as a dial bigger than the
+screen that is spun by hand (drag, scroll, arrow keys, the two buttons, a sideways swipe on the words). Each iPhone
+app sits at its hour; the one under the pointer fills the screen, with its clip from `public/demos` where it has one.
+`#4` in the address opens on that hour. Apps that were never public have no `name` in `apps.ts` and show as
+"Unreleased": give one a name there when it may be shown.
+
+It clicks (sound made in the page; the button remembers the choice) and it buzzes: `navigator.vibrate` on Android, and
+on iPhone a hidden switch that Safari taps the phone for (iOS 17.4 on; newer iOS is reported to have closed that).
+
+Short links live in `vercel.json`: `/7` goes to Dink Club, `/4` to PÚBLICO, `/3` to Janga, `/6` to Helm; `/1`, `/2`
+and `/5` open the dial on that hour.

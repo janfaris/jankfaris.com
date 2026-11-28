@@ -25,6 +25,8 @@ function routes(): RouteMeta[] {
     { path: '/es/resume', title: 'Jan Faris — Résumé', pair: pair('/resume') },
     { path: '/ai-readiness', title: 'Should This Be AI? — Jan Faris', description: 'Answer ten production questions and get a clear recommendation: validate, prototype, pilot, or plan production.', pair: pair('/ai-readiness') },
     { path: '/es/ai-readiness', title: '¿Esto debería usar IA? — Jan Faris', description: 'Contesta diez preguntas de producción y recibe una recomendación clara: valida, prototipa, haz un piloto o planifica producción.', pair: pair('/ai-readiness') },
+    { path: '/apps', title: 'Apps — Jan Faris', description: 'Every iPhone app Jan Faris has started, on one dial you can spin: Dink Club, PÚBLICO, Helm, Janga and the ones that never shipped.', pair: pair('/apps') },
+    { path: '/es/apps', title: 'Apps — Jan Faris', description: 'Todas las apps de iPhone que Jan Faris ha empezado, en un dial que puedes girar: Dink Club, PÚBLICO, Helm, Janga y las que nunca salieron.', pair: pair('/apps') },
     { path: '/lab/island' },
     { path: '/lab/three' },
   ]

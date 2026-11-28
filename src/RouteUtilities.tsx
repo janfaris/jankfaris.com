@@ -30,7 +30,7 @@ export function RouteMeta({ title, description, children }: { title: string; des
 
 const SITE = 'https://www.janfaris.com'
 // Routes that exist in both languages (Ship Notes only where a translation exists).
-const BILINGUAL = new Set(['/', '/writing', '/resume', '/ai-readiness', ...postsEs.map(post => `/writing/${post.slug}`)])
+const BILINGUAL = new Set(['/', '/writing', '/resume', '/ai-readiness', '/apps', ...postsEs.map(post => `/writing/${post.slug}`)])
 
 function setLink(selector: string, attributes: Record<string, string>) {
   let link = document.head.querySelector<HTMLLinkElement>(selector)

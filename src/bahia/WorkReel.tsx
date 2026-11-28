@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ArrowUpRight, Check } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import type { Lang } from '../content'
 import { alsoShipped, copy, featured, type FeaturedProject, type NotchLine } from './copy'
 import { gsap, ScrollTrigger } from './gsap'
@@ -243,7 +244,7 @@ export function WorkReel({ lang, reduced }: { lang: Lang; reduced: boolean }) {
         <div className="b-work-intro">
           <h2 className="b-h2" id="b-work-title"><Scramble text={t.work.title} /></h2>
           <p className="b-lede">{t.work.sub}</p>
-          <p className="b-numbers">{t.work.numbers}</p>
+          <p className="b-numbers">{t.work.numbers} <Link className="b-inline" to={lang === 'es' ? '/es/apps' : '/apps'}>{t.work.dial}</Link></p>
           <dl className="b-proof">
             {t.work.stats.map(stat => <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}
           </dl>

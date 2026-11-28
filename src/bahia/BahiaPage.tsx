@@ -441,6 +441,7 @@ export default function BahiaPage({ lang = 'en' }: { lang?: Lang }) {
 
   const links = <>
     <a href="#work" onClick={goToWork}>{t.nav.work}</a>
+    <Link to={lang === 'es' ? '/es/apps' : '/apps'}>{t.nav.apps}</Link>
     <Link to={lang === 'es' ? '/es/writing' : '/writing'}>{t.nav.notes}</Link>
     <Link to={lang === 'es' ? '/es/resume' : '/resume'}>{t.nav.resume}</Link>
   </>

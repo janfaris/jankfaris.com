@@ -1,10 +1,60 @@
 {
   "redirects": [
-    { "source": "/writing/github-profile-overhaul", "destination": "/writing", "permanent": true },
-    { "source": "/next", "destination": "/", "permanent": false },
-    { "source": "/es/next", "destination": "/es", "permanent": false }
+    {
+      "source": "/writing/github-profile-overhaul",
+      "destination": "/writing",
+      "permanent": true
+    },
+    {
+      "source": "/next",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/es/next",
+      "destination": "/es",
+      "permanent": false
+    },
+    {
+      "source": "/1",
+      "destination": "/apps#1",
+      "permanent": false
+    },
+    {
+      "source": "/2",
+      "destination": "/apps#2",
+      "permanent": false
+    },
+    {
+      "source": "/3",
+      "destination": "https://apps.apple.com/us/app/janga/id6744530407",
+      "permanent": false
+    },
+    {
+      "source": "/4",
+      "destination": "https://publicopr.com",
+      "permanent": false
+    },
+    {
+      "source": "/5",
+      "destination": "/apps#5",
+      "permanent": false
+    },
+    {
+      "source": "/6",
+      "destination": "https://helm-relay.kept-opaque-relay-cloudflare.workers.dev",
+      "permanent": false
+    },
+    {
+      "source": "/7",
+      "destination": "https://playdinkclub.com",
+      "permanent": false
+    }
   ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }

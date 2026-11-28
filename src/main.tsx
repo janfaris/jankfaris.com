@@ -13,6 +13,7 @@ import { CanonicalSync, RouteMeta, ScrollToTop } from './RouteUtilities.tsx'
 const ThreeLab = lazy(() => import('./three-lab/ThreeLab.tsx'))
 const IslandExperience = lazy(() => import('./three-lab/IslandExperience.tsx'))
 const BahiaPage = lazy(() => import('./bahia/BahiaPage.tsx'))
+const DialMap = lazy(() => import('./apps/DialMap.tsx'))
 const bayFallback = <div style={{ minHeight: '100svh', background: '#02060c' }} />
 
 const storedTheme = localStorage.getItem('theme')
@@ -30,6 +31,8 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/lab/three" element={<Suspense fallback={<p style={{ padding: 40 }}>Loading motion studies…</p>}><ThreeLab /></Suspense>} />
         <Route path="/" element={<Suspense fallback={bayFallback}><BahiaPage lang="en" /></Suspense>} />
         <Route path="/es" element={<Suspense fallback={bayFallback}><BahiaPage lang="es" /></Suspense>} />
+        <Route path="/apps" element={<Suspense fallback={bayFallback}><DialMap lang="en" /></Suspense>} />
+        <Route path="/es/apps" element={<Suspense fallback={bayFallback}><DialMap lang="es" /></Suspense>} />
         <Route path="/next" element={<Navigate to="/" replace />} />
         <Route path="/es/next" element={<Navigate to="/es" replace />} />
         <Route path="/writing" element={

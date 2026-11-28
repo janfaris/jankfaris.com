@@ -1,0 +1,71 @@
+/* The dial map (/apps). One night-coloured screen; the dial is the only bright thing on it. Ultramarine and its tint
+   are the maker's mark's (docs/maker-mark.md). */
+html.dial-route, html.dial-route body { overflow: hidden; overscroll-behavior: none; height: 100%; }
+.dm { --jan: #2438E8; --tint: #6F83FF; --night: #02060c; --text: #eef3fb; --text-2: #c3cde0; --text-3: #8492ad;
+  position: fixed; inset: 0; overflow: hidden; background: var(--night); color: var(--text); font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif; user-select: none; -webkit-user-select: none; }
+.dm *, .dm *::before, .dm *::after { box-sizing: border-box; }
+.dm-bg, .dm-still, .dm-clip, .dm-veil { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dm-still, .dm-clip { object-fit: cover; background-size: cover; background-position: center; opacity: 0; transition: opacity .6s ease; }
+.dm-still.is-on, .dm-clip.is-on { opacity: .74; }
+.dm-veil { background:
+  radial-gradient(120% 90% at var(--gx, 80%) var(--gy, 60%), color-mix(in srgb, var(--glow) 46%, transparent) 0%, transparent 60%),
+  linear-gradient(180deg, rgba(2, 6, 12, .86) 0%, rgba(2, 6, 12, .55) 38%, rgba(2, 6, 12, .9) 100%); transition: background .6s; }
+
+.dm-top { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: max(14px, env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) 0 max(18px, env(safe-area-inset-left, 0px)); }
+.dm-home { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 15px; font-weight: 600; font-stretch: 112%; letter-spacing: -.02em; white-space: nowrap; }
+.dm-home img { display: block; width: 32px; height: 32px; }
+.dm-actions { display: flex; gap: 8px; }
+.dm-chip { appearance: none; display: inline-flex; align-items: center; height: 38px; padding: 0 13px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; background: rgba(2, 6, 12, .5);
+  color: var(--text); font: 500 11px/1 'Geist Mono Variable', 'Geist Mono', ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.dm-chip:focus-visible, .dm-step:focus-visible, .dm-go:focus-visible, .dm-home:focus-visible, .dm-box:focus-visible { outline: 2px solid var(--tint); outline-offset: 3px; }
+
+.dm-info { position: absolute; z-index: 3; left: 0; top: 0; display: flex; flex-direction: column; justify-content: center; pointer-events: none;
+  padding-left: max(22px, env(safe-area-inset-left, 0px)); padding-right: max(22px, env(safe-area-inset-right, 0px)); }
+.dm-info > * { pointer-events: auto; }
+.dm-ghost { position: absolute; z-index: -1; right: -.04em; top: 50%; transform: translateY(-54%); font-size: min(62vw, 58vh); line-height: .8; font-weight: 900; font-stretch: 125%; letter-spacing: -.06em;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .13); white-space: nowrap; pointer-events: none; }
+.dm-eyebrow { margin: 0 0 14px; font: 500 11px/1.4 'Geist Mono Variable', 'Geist Mono', ui-monospace, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
+.dm-words, .dm-rest { display: flex; flex-direction: column; align-items: flex-start; }
+.dm-rest { animation: dm-swap .45s cubic-bezier(.2, .8, .2, 1); }
+.dm .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes dm-swap { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.dm-no { font: 500 13px/1 'Geist Mono Variable', 'Geist Mono', ui-monospace, Menlo, monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--tint); }
+.dm-name { margin: 8px 0 0; font-size: clamp(40px, 9.5vw, 112px); line-height: .92; font-weight: 800; font-stretch: 118%; letter-spacing: -.04em; text-wrap: balance; }
+.dm-state { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; background: rgba(2, 6, 12, .45);
+  font: 500 11.5px/1 'Geist Mono Variable', 'Geist Mono', ui-monospace, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
+.dm-state i { width: 9px; height: 9px; border-radius: 50%; background: #fff; }
+.dm-state.is-beta i { background: transparent; box-shadow: inset 0 0 0 2px #fff; }
+.dm-state.is-none i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-3); }
+.dm-say { margin: 14px 0 0; max-width: 38ch; font-size: clamp(15px, 1.5vw, 19px); line-height: 1.45; color: var(--text-2); }
+.dm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 18px; }
+.dm-go { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; background: var(--jan); color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; box-shadow: 0 10px 30px -10px var(--jan); }
+.dm-go:hover { background: #3D50F0; }
+.dm-short { font: 500 12.5px/1 'Geist Mono Variable', 'Geist Mono', ui-monospace, Menlo, monospace; color: var(--text-2); }
+
+.dm-box { position: absolute; z-index: 2; touch-action: none; cursor: grab; perspective: 1400px; border-radius: 50%; }
+.dm-box.is-held { cursor: grabbing; }
+.dm-box.is-locked { animation: dm-lock .32s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes dm-lock { 0% { transform: scale(1.014); } 100% { transform: none; } }
+.dm-ripple { fill: none; stroke: #fff; stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: dm-ripple .7s ease-out forwards; pointer-events: none; }
+@keyframes dm-ripple { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(2.3); } }
+.dm-haptic { position: fixed; left: -100px; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.dm-dial { display: block; width: 100%; height: 100%; overflow: visible; transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); transition: transform .25s ease-out; filter: drop-shadow(0 30px 60px rgba(0, 0, 0, .65)); }
+.dm-num circle { transition: r .35s cubic-bezier(.34, 1.56, .64, 1); }
+.dm-num.is-on circle { r: 66px; }
+.dm-num text { font-size: 52px; font-weight: 800; font-stretch: 110%; }
+.dm-tag { font-size: 23px; font-weight: 700; fill: #fff; }
+.dm-tag.is-dim { fill-opacity: .55; }
+.dm-pointer { position: absolute; z-index: 4; width: 0; height: 0; pointer-events: none; filter: drop-shadow(0 0 10px rgba(255, 255, 255, .75)); }
+.dm-pointer i { position: absolute; left: -13px; top: -34px; display: block; width: 26px; height: 34px; background: #fff; clip-path: polygon(50% 100%, 0 0, 100% 0); transform-origin: 50% 100%; }
+.dm-pointer.is-kicked i { animation: dm-kick .12s ease-out; }
+@keyframes dm-kick { from { transform: rotate(-11deg); } to { transform: none; } }
+.dm-steps { position: absolute; z-index: 5; display: flex; gap: 10px; }
+.dm-step { appearance: none; width: 46px; height: 46px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 50%; background: rgba(2, 6, 12, .55); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+.dm-hint { position: absolute; z-index: 5; font: 500 11px/1 'Geist Mono Variable', 'Geist Mono', ui-monospace, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); transition: opacity .5s; }
+.dm-hint.is-gone { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .dm-rest, .dm-pointer.is-kicked i, .dm-box.is-locked, .dm-ripple { animation: none; }
+  .dm-ripple { display: none; }
+  .dm-dial, .dm-num circle, .dm-still, .dm-clip { transition: none; }
+}

@@ -294,7 +294,7 @@ const en = {
   metaTitle: 'Jan Faris | AI engineer in Puerto Rico',
   metaDescription: 'Jan Faris ships real products with AI agents from San Juan, Puerto Rico: Dink Club, PÚBLICO, Helm and more. Lead AI Engineer at Cencora, previously Microsoft.',
   skip: 'Skip to content',
-  nav: { work: 'Work', notes: 'Ship Notes', resume: 'Résumé', menu: 'Menu', close: 'Close menu', switchLabel: 'Leer en español', switchTo: 'ES' },
+  nav: { work: 'Work', apps: 'Apps', notes: 'Ship Notes', resume: 'Résumé', menu: 'Menu', close: 'Close menu', switchLabel: 'Leer en español', switchTo: 'ES' },
   sound: { on: 'Sound on', off: 'Sound off', label: 'Night sounds: coquís and waves' },
   hello: 'Say hello',
   hero: {
@@ -316,6 +316,7 @@ const en = {
     title: 'Things I’ve shipped.',
     sub: 'Twelve products built end to end. Two on npm, two on the App Store, and two in public beta.',
     numbers: 'My iPhone apps carry a number, in the order I started them. Seven so far. Three reached the App Store; the first, from 2020, isn’t shown here.',
+    dial: 'Spin the dial',
     stats: [
       { value: '12', label: 'products shipped' },
       { value: '2', label: 'npm packages' },
@@ -357,7 +358,7 @@ const es: typeof en = {
   metaTitle: 'Jan Faris | Ingeniero de IA en Puerto Rico',
   metaDescription: 'Jan Faris lanza productos reales con agentes de IA desde San Juan, Puerto Rico: Dink Club, PÚBLICO, Helm y más. Lead AI Engineer en Cencora, antes en Microsoft.',
   skip: 'Saltar al contenido',
-  nav: { work: 'Trabajo', notes: 'Ship Notes', resume: 'Résumé', menu: 'Menú', close: 'Cerrar menú', switchLabel: 'Read in English', switchTo: 'EN' },
+  nav: { work: 'Trabajo', apps: 'Apps', notes: 'Ship Notes', resume: 'Résumé', menu: 'Menú', close: 'Cerrar menú', switchLabel: 'Read in English', switchTo: 'EN' },
   sound: { on: 'Sonido sí', off: 'Sonido no', label: 'Sonidos de noche: coquíes y olas' },
   hello: 'Hablemos',
   hero: {
@@ -379,6 +380,7 @@ const es: typeof en = {
     title: 'Lo que he lanzado.',
     sub: 'Doce productos de principio a fin. Dos en npm, dos en el App Store y dos en beta pública.',
     numbers: 'Mis apps de iPhone llevan un número, en el orden en que las empecé. Van siete. Tres llegaron al App Store; la primera, de 2020, no está aquí.',
+    dial: 'Gira el dial',
     stats: [
       { value: '12', label: 'productos lanzados' },
       { value: '2', label: 'paquetes npm' },
