@@ -553,7 +553,9 @@ export default function BahiaPage({ lang = 'en' }: { lang?: Lang }) {
       <div className="b-wrap b-footer-row">
         <div className="b-footer-sign">
           {/* The maker's mark (docs/maker-mark.md): the dial with no number, since this is Jan's own site and not one app. */}
-          <img className="b-dial" src="/dial/dial.svg" width={120} height={120} alt={lang === 'es' ? 'El sello de Jan Faris' : "Jan Faris's maker's mark"} />
+          <Link className="b-dial-link" to={lang === 'es' ? '/es/apps' : '/apps'} aria-label={lang === 'es' ? 'El sello de Jan Faris: todas mis apps en el dial' : "Jan Faris's maker's mark: all my apps on the dial"}>
+            <img className="b-dial" src="/dial/dial.svg" width={120} height={120} alt="" />
+          </Link>
           <p>{t.footer}</p>
         </div>
         <nav aria-label={lang === 'es' ? 'Redes' : 'Social'}>

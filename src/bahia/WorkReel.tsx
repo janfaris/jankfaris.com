@@ -145,7 +145,7 @@ function Panel({ project, lang, reduced }: { project: FeaturedProject; lang: Lan
       {project.route && <RouteBoard stops={project.route} />}
     </div>
     <div className="b-panel-info">
-      <p className="b-meta">{project.number && <span className="b-no">Nº {project.number}</span>}{project.meta[lang]}</p>
+      <p className="b-meta">{project.number && <Link className="b-no" to={`${lang === 'es' ? '/es/apps' : '/apps'}#${project.number}`} aria-label={lang === 'es' ? `Nº ${project.number} en el dial de mis apps` : `Nº ${project.number} on the dial of my apps`}>Nº {project.number}</Link>}{project.meta[lang]}</p>
       <p className="b-panel-body">{project.body[lang]}</p>
       {project.note && <p className="b-panel-note">{project.note[lang]}</p>}
       {project.stats && <dl className="b-panel-stats">
@@ -259,7 +259,7 @@ export function WorkReel({ lang, reduced }: { lang: Lang; reduced: boolean }) {
               </div>
               <div>
                 <h4>{project.name}</h4>
-                <p className="b-meta">{project.number && <span className="b-no">Nº {project.number}</span>}{project.meta[lang]}</p>
+                <p className="b-meta">{project.number && <Link className="b-no" to={`${lang === 'es' ? '/es/apps' : '/apps'}#${project.number}`} aria-label={lang === 'es' ? `Nº ${project.number} en el dial de mis apps` : `Nº ${project.number} on the dial of my apps`}>Nº {project.number}</Link>}{project.meta[lang]}</p>
                 <p>{project.body[lang]}</p>
                 <a className="b-link" href={project.link} target="_blank" rel="noreferrer">{project.linkLabel[lang]}<ArrowUpRight size={15} strokeWidth={1.75} /></a>
               </div>
