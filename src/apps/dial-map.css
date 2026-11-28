@@ -78,7 +78,8 @@ html.dial-route, html.dial-route body { overflow: hidden; overscroll-behavior: n
   .dm:not(.is-wide) .dm-go { padding: 10px 17px; font-size: 15px; }
 }
 .dm-step { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 50%; background: rgba(2, 6, 12, .55); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; overflow: hidden; }
-.dm-step input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+/* The same overlay the ios-haptics library lays over a button (v3): a full-size, unseen switch the finger lands on. */
+.dm-step input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; clip-path: inset(0 round 999px); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .dm-step:has(input:focus-visible) { outline: 2px solid var(--tint); outline-offset: 3px; }
 .dm-hint { position: absolute; z-index: 5; font: 500 11px/1 'Geist Mono Variable', 'Geist Mono', ui-monospace, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); transition: opacity .5s; }
 .dm-hint.is-gone { opacity: 0; }
