@@ -94,3 +94,26 @@ test('Spanish, and the way back to the homepage gives scrolling back', async ({ 
   await expect(page).toHaveURL(/\/es\/?$/)
   await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('dial-route'))).toBe(false)
 })
+
+// An iPhone gets its ticks while dragging from an unseen switch over the dial (see "Touch" in DialMap.tsx). A script
+// cannot feel the tap; this checks that the switch is there only where it is used, takes the finger, and goes back.
+test('the unseen switch for iPhone ticks lies over the dial only where it is used', async ({ page }) => {
+  await page.goto('/apps')
+  await expect(name(page)).toHaveText('Dink Club', { timeout: 8000 })
+  const used = await page.evaluate(() => typeof navigator.vibrate !== 'function' && window.matchMedia('(pointer: coarse)').matches)
+  const feel = page.locator('.dm-feel')
+  test.info().annotations.push({ type: 'unseen switch', description: used ? 'used here' : 'not used here' })
+  if (!used) { await expect(feel).toBeHidden(); return }
+  // The two arrows keep their own switches on top: a tap on one must not land on the dial's.
+  for (const step of await page.locator('.dm-step input').all()) {
+    const at = (await step.boundingBox())!
+    expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('.dm-step') !== null, { x: at.x + at.width / 2, y: at.y + at.height / 2 })).toBe(true)
+  }
+  await expect(feel).toHaveAttribute('switch', '')
+  const box = (await page.locator('.dm-box').boundingBox())!
+  const spot = { x: box.x + box.width / 2, y: box.y + box.height * 0.2 }
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.className, spot)).toBe('dm-feel')
+  await spin(page)
+  await expect(name(page)).not.toHaveText('Dink Club', { timeout: 6000 })
+  expect(await feel.evaluate(node => (node as HTMLElement).style.transform)).toBe('')
+})

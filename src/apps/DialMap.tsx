@@ -95,9 +95,29 @@ export default function DialMap({ lang }: { lang: Lang }) {
     }
 
     // Touch: a short buzz for each tick and a longer one when an app settles. Android has a way to ask for it
-    // (navigator.vibrate). An iPhone has none: since iOS 26.5 Safari taps the phone only when a finger itself flips
-    // a real switch, so the dial is silent to the hand there and only the two arrows, which are switches under the
-    // finger, can tap back. (Flipping a hidden switch by script used to work; it no longer does, and it is gone.)
+    // (navigator.vibrate). An iPhone has none: Safari taps the phone only for a real switch under a real finger,
+    // when the finger taps it (the two arrows) or, held down, slides across it (WebKit's CheckboxSwitch: 200 ms after
+    // the touch starts it follows the finger, and each time the finger's x crosses the switch's threshold it flips
+    // the thumb and taps). So an unseen switch lies over the dial, and at each tick it is slid sideways so that the
+    // finger lands on its other side: a tap per tick while dragging (the owner's iPhone, 2026-11-28). A flick shorter
+    // than that 200 ms, and the spin after the finger lifts, stay silent there. The touch events on that switch must
+    // never be preventDefault-ed, or Safari stops following. `?feel=1` shows what was asked for, to check by eye.
+    const feeler = find<HTMLInputElement>('.dm-feel')
+    const sliding = typeof navigator.vibrate !== 'function' && window.matchMedia('(pointer: coarse)').matches
+    const showFeel = window.location.search.includes('feel=1')
+    root.classList.toggle('can-feel', sliding)
+    let side = false, fingerX = 0, lastFlip = 0, flips = 0, followsAt = Infinity
+    const slide = () => {                                        // the finger far off one side of the unseen switch
+      if (!sliding || !held || performance.now() < followsAt) return
+      feeler.style.transform = `translateX(${fingerX - (cx - size / 2) - (side ? 2 * size : -size)}px)`
+      void feeler.offsetWidth
+    }
+    const flip = () => {
+      const now = performance.now()
+      if (!sliding || !held || reduced || now < followsAt || now - lastFlip < 40) return
+      lastFlip = now; side = !side; flips++
+      slide()
+    }
     let lastBuzz = 0
     const buzz = (length: number) => {
       if (!felt || reduced) return
@@ -116,6 +136,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
       if (lastTick !== null && tick !== lastTick && felt) {
         blip(2100, 1500, 0.022, 0.05)
         buzz(6)
+        flip()
         pointer.classList.remove('is-kicked')
         void pointer.offsetWidth
         pointer.classList.add('is-kicked')
@@ -170,6 +191,8 @@ export default function DialMap({ lang }: { lang: Lang }) {
     box.addEventListener('pointerdown', event => {
       held = true; feel(); goal = null; aim = null; velocity = 0; from = bearing(event); stamp = performance.now()
       pressed = { x: event.clientX, y: event.clientY, at: stamp }
+      side = false; flips = 0; fingerX = event.clientX; followsAt = stamp + 260
+      feeler.style.transform = ''; feeler.checked = false
       box.setPointerCapture(event.pointerId)
       box.classList.add('is-held')
     }, listen)
@@ -182,13 +205,19 @@ export default function DialMap({ lang }: { lang: Lang }) {
         angle += step
         velocity = 0.7 * velocity + 0.3 * (step / Math.max(1, time - stamp))
         from = now; stamp = time
+        fingerX = event.clientX
         draw()
+        slide()
       } else if (isWide && !reduced) {
         dial.style.setProperty('--ty', `${((event.clientX - cx) / size * -9).toFixed(2)}deg`)
         dial.style.setProperty('--tx', `${((event.clientY - cy) / size * 9).toFixed(2)}deg`)
       }
     }, listen)
-    const release = () => { held = false; box.classList.remove('is-held'); if (reduced) velocity = 0 }
+    const release = () => {
+      held = false; box.classList.remove('is-held'); if (reduced) velocity = 0
+      feeler.style.transform = ''
+      if (showFeel) window.setTimeout(() => { root.dataset.feel = `asked ${flips} · switch ${feeler.checked ? 'on' : 'off'}` }, 150)
+    }
     box.addEventListener('pointerup', event => {
       release()
       // A tap, not a drag, on one of the numbers sends the dial there.
@@ -351,6 +380,8 @@ export default function DialMap({ lang }: { lang: Lang }) {
           <rect x="45" y="14" width="29" height="6.5" rx=".5" /><rect x="45" y="20.5" width="8" height="38" /><rect x="53" y="34" width="19" height="6" rx=".5" />
         </g>
       </svg>
+      {/* An iPhone's touch feedback while dragging: see "Touch" above. Shown only where it is used. */}
+      <input className="dm-feel" type="checkbox" tabIndex={-1} aria-hidden="true" {...{ switch: '' }} />
     </div>
     <div className="dm-pointer" aria-hidden="true"><i /></div>
     <div className="dm-steps">
