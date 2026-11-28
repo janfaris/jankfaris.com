@@ -9,6 +9,16 @@
   .tap input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; clip-path: inset(0 round 999px); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .noselect { user-select: none; -webkit-user-select: none; }
   small { display: block; color: #8492ad; }
+  h2 { font-size: 17px; margin: 30px 0 4px; }
+  .big { flex: none; margin: 14px 76px 14px 6px; transform: scale(2.2); transform-origin: left center; touch-action: none; }
+  .pad { position: relative; flex: none; width: 150px; height: 150px; border-radius: 50%; background: #2438E8; border: 1px solid #5b6a8f; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .pad .disc { position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from -1.5deg, #fff 0 3deg, transparent 3deg 30deg); -webkit-mask: radial-gradient(circle, transparent 0 56%, #000 57% 68%, transparent 69%); mask: radial-gradient(circle, transparent 0 56%, #000 57% 68%, transparent 69%); }
+  .pad .disc::after { content: ""; position: absolute; left: 50%; top: 8%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #fff; }
+  .pad::before { content: ""; position: absolute; left: 50%; top: 0; width: 2px; height: 16px; margin-left: -1px; background: #ffe14d; z-index: 1; }
+  .pad .count { position: absolute; inset: 0; display: grid; place-items: center; font: 800 30px system-ui; color: #fff; }
+  .pad input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; opacity: 0; touch-action: none; -webkit-tap-highlight-color: transparent; z-index: 2; }
+  .show .pad { overflow: visible; } .show .pad input { opacity: .55; }
+  body { padding-bottom: 90px; }
   #seen { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 18px; background: #0a1120; font: 13px ui-monospace, Menlo, monospace; }
 </style></head><body>
 <h1>Which of these tap back?</h1>
@@ -20,6 +30,11 @@
 <div class="row noselect"><span class="tap">4<input type="checkbox" switch data-n="4"></span><div>Plain box, text selection off<small>as the whole dial page has it</small></div></div>
 <div class="row"><span class="tap">5<input type="checkbox" switch data-n="5" data-then="script"></span><div>Plain box, then a hidden switch flipped by script<small>what the dial did on every tick</small></div></div>
 <div class="row"><span class="tap">6<input type="checkbox" switch data-n="6" data-then="sound"></span><div>Plain box, with a click sound<small>the dial's sound, made in the page</small></div></div>
+<h2>While dragging</h2>
+<p>For these three: press, hold for a beat, then slide without lifting your finger.</p>
+<div class="row"><input class="big" type="checkbox" switch data-n="7"><div>7 · A plain large switch<small>slide left and right across it: a tap at each crossing?</small></div></div>
+<div class="row"><div class="pad" data-n="8" data-step="30"><div class="disc"></div><b class="count">0</b><input type="checkbox" switch tabindex="-1" aria-hidden="true"></div><div>8 · A small dial, 12 ticks a turn<small>turn it slowly with one finger: a tap at each tick?</small></div></div>
+<div class="row"><div class="pad" data-n="9" data-step="6"><div class="disc"></div><b class="count">0</b><input type="checkbox" switch tabindex="-1" aria-hidden="true"></div><div>9 · The same, 60 ticks a turn<small>turn it faster: does it keep up?</small></div></div>
 <label id="hidden" style="position:fixed;left:-100px;top:0;opacity:0"><input type="checkbox" switch></label>
 <div id="seen">tapped: none yet</div>
 <script>
@@ -36,5 +51,48 @@
       o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .12)
     } catch (e) {}
   }))
+
+  // 7 to 9: Safari also taps the phone while a held finger slides across a switch (WebKit's CheckboxSwitch: 200 ms
+  // after the touch starts it follows the finger, and each time the finger's x crosses the switch's threshold it
+  // flips the thumb and asks for the tap). The small dials put an unseen switch under the finger and, at every tick,
+  // slide that switch so the finger lands on its other side.
+  document.querySelector('.big').addEventListener('change', () => { seen.push('7'); document.getElementById('seen').textContent = 'tapped: ' + seen.join(' ') })
+  if (location.search.includes('show')) document.body.classList.add('show')
+  document.querySelectorAll('.pad').forEach(pad => {
+    const input = pad.querySelector('input'), disc = pad.querySelector('.disc'), count = pad.querySelector('.count')
+    const step = +pad.dataset.step
+    let turn = 0, last = 0, ticks = 0, flips = 0, down = 0, right = false, id = null
+    const bearing = e => { const r = pad.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI }
+    const place = e => {                                   // the finger far off one side of the unseen switch
+      const r = pad.getBoundingClientRect()
+      input.style.transform = `translateX(${e.clientX - r.left - (right ? 2 * r.width : -r.width)}px)`
+      input.getBoundingClientRect()
+    }
+    pad.addEventListener('pointerdown', e => {
+      if (id !== null) return
+      id = e.pointerId; pad.setPointerCapture(id); last = bearing(e); down = performance.now(); ticks = 0; flips = 0; right = false
+      input.style.transform = 'none'; input.checked = false; count.textContent = '0'
+    })
+    pad.addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return
+      const now = bearing(e); let by = now - last
+      if (by > 180) by -= 360; if (by < -180) by += 360
+      last = now
+      const before = Math.round(turn / step); turn += by; const after = Math.round(turn / step)
+      disc.style.transform = `rotate(${turn}deg)`
+      const following = performance.now() - down > 260     // Safari starts following the finger 200 ms in
+      if (after !== before) { ticks += Math.abs(after - before); count.textContent = ticks; if (following) { right = !right; flips++ } }
+      if (following) place(e)
+    })
+    const release = e => {
+      if (e.pointerId !== id) return
+      id = null; input.style.transform = 'none'
+      setTimeout(() => {
+        document.getElementById('seen').textContent = `dial ${pad.dataset.n}: ${ticks} ticks, ${flips} asked, switch ${input.checked ? 'on' : 'off'}`
+        input.checked = false
+      }, 120)
+    }
+    pad.addEventListener('pointerup', release); pad.addEventListener('pointercancel', release)
+  })
 </script>
 </body></html>
