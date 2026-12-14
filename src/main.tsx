@@ -8,11 +8,12 @@ import WritingEs from './WritingEs.tsx'
 import PostEs from './PostEs.tsx'
 import Resume from './Resume.tsx'
 import AiReadiness from './AiReadiness.tsx'
-import { CanonicalSync, RouteMeta, ScrollToTop } from './RouteUtilities.tsx'
+import { CanonicalSync, RouteAssets, RouteMeta, ScrollToTop } from './RouteUtilities.tsx'
 
 const ThreeLab = lazy(() => import('./three-lab/ThreeLab.tsx'))
 const IslandExperience = lazy(() => import('./three-lab/IslandExperience.tsx'))
 const BahiaPage = lazy(() => import('./bahia/BahiaPage.tsx'))
+const AppPlayer = lazy(() => import('./apps/player/AppPlayer.tsx'))
 const DialMap = lazy(() => import('./apps/DialMap.tsx'))
 const bayFallback = <div style={{ minHeight: '100svh', background: '#02060c' }} />
 
@@ -24,15 +25,20 @@ document.documentElement.classList.toggle('light', !bayRoute && storedTheme !== 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
+      <RouteAssets />
       <ScrollToTop />
       <CanonicalSync />
       <Routes>
+        <Route path="/lab/player" element={<Navigate to={'/apps' + window.location.hash} replace />} />
+        <Route path="/es/lab/player" element={<Navigate to={'/es/apps' + window.location.hash} replace />} />
         <Route path="/lab/island" element={<Suspense fallback={<p style={{ padding: 40 }}>Opening the island…</p>}><IslandExperience /></Suspense>} />
         <Route path="/lab/three" element={<Suspense fallback={<p style={{ padding: 40 }}>Loading motion studies…</p>}><ThreeLab /></Suspense>} />
         <Route path="/" element={<Suspense fallback={bayFallback}><BahiaPage lang="en" /></Suspense>} />
         <Route path="/es" element={<Suspense fallback={bayFallback}><BahiaPage lang="es" /></Suspense>} />
-        <Route path="/apps" element={<Suspense fallback={bayFallback}><DialMap lang="en" /></Suspense>} />
-        <Route path="/es/apps" element={<Suspense fallback={bayFallback}><DialMap lang="es" /></Suspense>} />
+        <Route path="/apps" element={<Suspense fallback={bayFallback}><AppPlayer lang="en" /></Suspense>} />
+        <Route path="/es/apps" element={<Suspense fallback={bayFallback}><AppPlayer lang="es" /></Suspense>} />
+        <Route path="/apps/classic" element={<Suspense fallback={bayFallback}><DialMap lang="en" /></Suspense>} />
+        <Route path="/es/apps/classic" element={<Suspense fallback={bayFallback}><DialMap lang="es" /></Suspense>} />
         <Route path="/next" element={<Navigate to="/" replace />} />
         <Route path="/es/next" element={<Navigate to="/es" replace />} />
         <Route path="/writing" element={

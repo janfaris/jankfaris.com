@@ -25,8 +25,10 @@ function routes(): RouteMeta[] {
     { path: '/es/resume', title: 'Jan Faris — Résumé', pair: pair('/resume') },
     { path: '/ai-readiness', title: 'Should This Be AI? — Jan Faris', description: 'Answer ten production questions and get a clear recommendation: validate, prototype, pilot, or plan production.', pair: pair('/ai-readiness') },
     { path: '/es/ai-readiness', title: '¿Esto debería usar IA? — Jan Faris', description: 'Contesta diez preguntas de producción y recibe una recomendación clara: valida, prototipa, haz un piloto o planifica producción.', pair: pair('/ai-readiness') },
-    { path: '/apps', title: 'Apps — Jan Faris', description: 'Every iPhone app Jan Faris has started, on one dial you can spin: Dink Club, PÚBLICO, Helm, Janga and the ones that never shipped.', pair: pair('/apps') },
-    { path: '/es/apps', title: 'Apps — Jan Faris', description: 'Todas las apps de iPhone que Jan Faris ha empezado, en un dial que puedes girar: Dink Club, PÚBLICO, Helm, Janga y las que nunca salieron.', pair: pair('/apps') },
+    { path: '/apps', title: 'iPhone apps — Jan Faris', description: 'Explore Dink Club, Helm, PÚBLICO, Janga and Flashher with gameplay clips and an interactive dial.', pair: pair('/apps') },
+    { path: '/es/apps', title: 'Apps para iPhone — Jan Faris', description: 'Explora Dink Club, Helm, PÚBLICO, Janga y Flashher con videos de los juegos y un dial interactivo.', pair: pair('/apps') },
+    { path: '/apps/classic', title: 'Classic app dial — Jan Faris', description: 'Spin the original JKFG dial to explore five iPhone apps from Puerto Rico.', pair: pair('/apps/classic') },
+    { path: '/es/apps/classic', title: 'Dial clásico de apps — Jan Faris', description: 'Gira el dial original de JKFG para explorar cinco apps para iPhone hechas en Puerto Rico.', pair: pair('/apps/classic') },
     { path: '/lab/island' },
     { path: '/lab/three' },
   ]

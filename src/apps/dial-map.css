@@ -1,8 +1,8 @@
-/* The dial map (/apps). One night-coloured screen; the dial is the only bright thing on it. Ultramarine and its tint
+/* The original dial (/apps/classic). One night-coloured screen; the dial is the only bright thing on it. Ultramarine and its tint
    are the maker's mark's (docs/maker-mark.md). */
 html.dial-route, html.dial-route body { overflow: hidden; overscroll-behavior: none; height: 100%; }
 .dm { --jan: #2438E8; --tint: #6F83FF; --night: #02060c; --text: #eef3fb; --text-2: #c3cde0; --text-3: #8492ad;
-  position: fixed; inset: 0; overflow: hidden; background: var(--night); color: var(--text); font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif; user-select: none; -webkit-user-select: none; }
+  position: fixed; inset: 0; overflow: hidden; background: var(--night); color: var(--text); font-variation-settings: 'wdth' 100; font-family: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif; user-select: none; -webkit-user-select: none; }
 .dm *, .dm *::before, .dm *::after { box-sizing: border-box; }
 .dm-bg, .dm-still, .dm-clip, .dm-veil { position: absolute; inset: 0; width: 100%; height: 100%; }
 .dm-still, .dm-clip { object-fit: cover; background-size: cover; background-position: center; opacity: 0; transition: opacity .6s ease, transform .5s cubic-bezier(.2, .8, .2, 1); transform: scale(calc(1.03 + var(--v, 0) * .09)); }
@@ -19,7 +19,7 @@ html.dial-route, html.dial-route body { overflow: hidden; overscroll-behavior: n
 /* A drawing for an app with no clip or picture. */
 .dm-stage { position: absolute; inset: 0; animation: dm-stage .7s cubic-bezier(.2, .8, .2, 1) both; transform: scale(calc(1 + var(--v, 0) * .06)); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
 @keyframes dm-stage { from { opacity: 0; } to { opacity: 1; } }
-.dm-stage.is-helm { --display: 'Archivo', system-ui, sans-serif; --line-2: rgba(255, 255, 255, .16); --accent-text: #6F83FF; --ease: cubic-bezier(.2, .8, .2, 1); }
+.dm-stage.is-helm { --display: 'Archivo Variable', 'Archivo', system-ui, sans-serif; --line-2: rgba(255, 255, 255, .16); --accent-text: #6F83FF; --ease: cubic-bezier(.2, .8, .2, 1); }
 .dm-stage.is-helm .b-helm { background: none; }
 .dm-stage.is-helm .b-helm-say { display: none; }
 .dm.is-wide .dm-stage.is-helm { inset: 12% 34% 8% 30%; }

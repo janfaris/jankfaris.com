@@ -28,21 +28,29 @@ Jan asked for the site's blue to match the mark. Two values, because ultramarine
 
 The homepage's particle field and the panels' cyan glints were left as they were: they are the bay, not the brand colour.
 
-Each iPhone app's number shows beside its meta line (`number` in `src/bahia/copy.ts`), with one sentence under the work
-heading that explains the gaps. `scripts/make-og.mjs` draws the share picture with the dial.
+Each iPhone app’s number beside its meta line (`number` in `src/bahia/copy.ts`) opens its player entry. `scripts/make-og.mjs` draws the share picture with the dial.
 
-## The dial map: /apps (2026-11-28)
+## The cinematic player (2026-12-14)
 
-`src/apps/DialMap.tsx` (+ `apps.ts`, `dial-map.css`), at `/apps` and `/es/apps`: the mark as a dial bigger than the
+The blue-hour homepage links to the cinematic iPhone app player at `/apps` and `/es/apps`.
+It uses five equally spaced stops from `src/apps/apps.ts`, newest first. The app numbers stay
+the same as on the maker’s mark. For example, `/apps#4` opens PÚBLICO.
+The close control opens the original dial on the same app. The former local preview
+addresses `/lab/player` and `/es/lab/player` redirect to the corresponding player.
+
+The Git tag `rollback/pre-blue-hour-2026-12-14` preserves the full previous production
+portfolio at `1f8dcaa`, including the Bahía particle homepage and the large blue dial.
+
+## The original dial (2026-11-28)
+
+`src/apps/DialMap.tsx` (+ `apps.ts`, `dial-map.css`), at `/apps/classic` and `/es/apps/classic`. The mark is a dial bigger than the
 screen that is spun by hand (drag, scroll, arrow keys, the two buttons, a sideways swipe on the words). Each iPhone
 app sits at its hour; the one under the pointer fills the screen, with its clip from `public/demos` where it has one.
-`#4` in the address opens on that hour. Apps that were never public have no `name` in `apps.ts` and show as
-"Unreleased": give one a name there when it may be shown.
+`#4` in the address opens on that hour. The hours for the two private projects, 2 and 5, stay empty. The dial skips both.
 
 It clicks (sound made in the page; the button remembers the choice). Touch: on Android `navigator.vibrate` buzzes each
 tick and each lock. An iPhone cannot be buzzed by a web page: from iOS 26.5 Safari taps the phone only when a finger
-itself flips a real switch, so the two arrows are switches under the finger and tap back, and the spinning dial is
-silent to the hand there (Jan, 2026-11-28: "i dont see it vibrate"). A tap on a number sends the dial to it.
+itself flips a real switch, so the two arrows are switches under the finger and tap back, and a held drag uses the native switch on supported iPhones. A tap on a number sends the dial to it.
 
 Short links live in `vercel.json`: `/7` goes to Dink Club, `/4` to PÚBLICO, `/3` to Janga, `/6` to Helm; `/1`, `/2`
-and `/5` open the dial on that hour.
+and `/5` lead to the app player. Only `/1` selects a specific app, Flashher.

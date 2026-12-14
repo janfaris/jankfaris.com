@@ -1,26 +1,23 @@
-/**
- * Motion plays by default on this page, even when the OS asks for reduced
- * motion. Visitors who want stillness use the footer switch; that choice is
- * remembered on the device.
- */
 const KEY = 'bahia-motion'
 
-/** Mirror of the current choice for code outside React (text decoding). */
+/** Current choice for text effects outside React. */
 export const motion = { reduced: false }
 
 export function readReducedPreference() {
+  const system = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   try {
-    return localStorage.getItem(KEY) === 'reduced'
+    const preference = localStorage.getItem(KEY)
+    return preference === null ? system : preference === 'reduced'
   } catch {
-    return false
+    return system
   }
 }
 
 export function writeReducedPreference(reduced: boolean) {
   try {
-    if (reduced) localStorage.setItem(KEY, 'reduced')
-    else localStorage.removeItem(KEY)
+    if (reduced === window.matchMedia('(prefers-reduced-motion: reduce)').matches) localStorage.removeItem(KEY)
+    else localStorage.setItem(KEY, reduced ? 'reduced' : 'full')
   } catch {
-    // Storage can be unavailable (private mode); the choice then lasts for this visit.
+    // Storage can be unavailable. The choice then lasts for this visit.
   }
 }
