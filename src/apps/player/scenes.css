@@ -1,0 +1,73 @@
+/* Original illustrations in the same 16:10 picture area as the two clips.
+   The thumbnail versions are stills, independent of the main playback controls. */
+.ap-mirror, .ap-bolt, .ap-places { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
+.ap-mirror { background: radial-gradient(ellipse at 50% 91%, #9eb6ff 0%, #617dea 19%, #323c92 38%, transparent 65%), radial-gradient(ellipse at 10% 25%, #2b52ba, #141d56 52%, #0c1647); }
+.ap-mirror::before { content: ''; position: absolute; inset: 0; background: linear-gradient(150deg, transparent 40%, #b5ceff2e, transparent 70%); }
+.ap-mac { position: absolute; top: 6.2cqw; left: 12cqw; width: 63cqw; padding: 1.4cqw; border: .22cqw solid #aab8d6; border-radius: 2.3cqw; background: #020617; box-shadow: inset 0 0 .2cqw .15cqw #fff6, 0 1.5cqw 3cqw #070d37a0; }
+.ap-mac > i { position: absolute; left: 50%; top: 100%; transform: translate(-50%,-.15cqw); border-radius: 0 0 1.8cqw 1.8cqw; width: 116%; height: 1.75cqw; background: linear-gradient(#dae2e6,#75829c 28%,#5e6773 43%,#18182b); box-shadow: 0 .8cqw 1cqw #0f133876; }
+.ap-mac > i::before { content: ''; position: absolute; width: 14%; height: 40%; left: 43%; background: #55607e; border-radius: 0 0 .5cqw .5cqw; }
+.ap-desktop { position: relative; width: 100%; aspect-ratio: 1.58; overflow: hidden; border-radius: .9cqw; background: linear-gradient(25deg,#4348ab45,transparent),url('/bahia/san-juan.webp') center / cover; }
+.ap-desktop-bar { display: flex; gap: 2.5%; height: 6%; align-items: center; background: #070b2a8c; padding-left: 2%; font-size: .89cqw; }
+.ap-desktop-window { width: 58%; height: 62%; position: absolute; top: 15%; left: 15%; border-radius: .85cqw; overflow: hidden; background: #eff3ff; box-shadow: 0 1.3cqw 3cqw -.5cqw #0007; display: grid; grid-template-columns: 27% 1fr; grid-template-rows: 14% 1fr; }
+.ap-desktop-window > div:first-child { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.2%; padding: 0 4%; background: #e9edff; }
+.ap-desktop-window div:first-child i { width: 2%; aspect-ratio: 1; border-radius: 50%; background: #ff6654; }
+.ap-desktop-window div:first-child i:nth-child(2) { background: #ffbc47; }
+.ap-desktop-window div:first-child i:nth-child(3) { background: #25ba7c; }
+.ap-desktop-window > div:nth-child(2) { background: #dce3fa; padding: 18% 9%; }
+.ap-desktop-window b { display: block; margin: 8% 15% 25%; width: 70%; height: 7%; background: #a1aecf; border-radius: .4cqw; }
+.ap-desktop-window b:first-child { margin: 0 4% 24%; width: 92%; height: 13%; background: #668ffc; }
+.ap-desktop-window > div:last-child { padding: 7%; }
+.ap-desktop-window div:last-child i { display: block; height: 19%; border-radius: .52cqw; margin-bottom: 5%; background: linear-gradient(90deg,#739ad9 10%,transparent 10%,transparent 15%,#b4c2df 15%,#b4c2df 67%,transparent 67%) 10% center / 90% 34% no-repeat, white; }
+.ap-desktop-window div:last-child i:nth-child(2) { animation: ap-select 6s ease infinite; }
+.ap-desktop-dock { display: flex; align-items: center; justify-content: space-between; padding: 1%; position: absolute; bottom: 2%; left: 27%; width: 46%; height: 9%; border-radius: .8cqw; background: #ffffff50; }
+.ap-desktop-dock i { display: block; width: 9%; aspect-ratio: 1; border-radius: .38cqw; background: #50abff; }
+.ap-desktop-dock i:nth-child(2n) { background: #ff655e; }
+.ap-desktop-dock i:nth-child(3n) { background: #ffc36a; }
+.ap-desktop-dock i:nth-child(4n) { background: #f1f4ff; }
+.ap-desktop-dock i:nth-child(5n) { background: #77db64; }
+.ap-cursor { position: absolute; top: 40%; left: 51%; width: 2.9%; aspect-ratio: 5/7; clip-path: polygon(0 0, 0 90%, 32% 70%, 56% 100%, 74% 88%, 51% 60%, 100% 56%); background: #080b24; animation: ap-pointer 6s ease infinite; }
+.ap-phone { position: absolute; right: 6.5cqw; bottom: 10.2cqw; width: 43cqw; padding: .95cqw 3.9cqw; border: .24cqw solid #b8c6e0; border-radius: 4.2cqw; background: #030714; box-shadow: 0 2cqw 4cqw #090a367d, inset 0 0 0 .2cqw #fcfcff3d; }
+.ap-phone::before { content: ''; position: absolute; left: 1.5cqw; top: 35%; height: 30%; width: .9cqw; border-radius: .5cqw; background: #10101a; box-shadow: 0 0 0 1px #fff2; }
+.ap-phone .ap-desktop-bar { font-size: .5cqw; }
+.ap-contact { position: absolute; left: 51%; top: 40%; width: 11%; aspect-ratio: 1; border-radius: 50%; border: .28cqw solid #1359fa; background: #468fff60; animation: ap-click 6s infinite; }
+.ap-command { position: absolute; bottom: 2.3cqw; right: 7cqw; padding: .9cqw 2cqw; display: flex; align-items: center; gap: 1.2cqw; font-size: 1.8cqw; border-radius: 3cqw; background: #030713; color: white; animation: ap-voice 6s ease-in-out infinite; }
+.ap-command span { display: flex; align-items: center; gap: .24cqw; height: 2.1cqw; }
+.ap-command i { height: 95%; width: .3cqw; border-radius: .16cqw; background: #a7b8ff; animation: ap-speak .65s infinite alternate; }
+.ap-command i:nth-child(even) { animation-delay: -.4s; }
+.ap-command i:nth-child(3) { animation-delay: -.66s; }
+@keyframes ap-click { 0%,18%,48%,100% { opacity: 0; transform: scale(.25); } 24% { opacity: 1; } 47% { opacity: 0; transform: scale(1.8); } }
+@keyframes ap-select { 0%,24%,87%,100% { background-color: white; } 28%,85% { background-color: #d5e5ff; } }
+@keyframes ap-pointer { 0%,8%,100% { transform: translate(-630%,420%); } 24%,78% { transform: translate(0,0); } }
+@keyframes ap-voice { 0%,30%,100% { opacity: 0; transform: translateY(1cqw); } 39%,90% { opacity: 1; transform: none; } }
+@keyframes ap-speak { to { transform: scaleY(.27); } }
+
+.ap-places { background: #011b2b; }
+.ap-map { position: absolute; inset: 0; background: linear-gradient(145deg,#0961688f,#1128381a), url('/dashboard/san-juan-map-dark.webp') center / cover; filter: contrast(1.44) saturate(1.3); }
+.ap-places::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse, transparent 20%, #04172a80); }
+.ap-place { position: absolute; z-index: 2; display: grid; justify-items: center; color: #d6ff7a; gap: .6cqw; transform: translate(-50%, -100%); filter: drop-shadow(0 1cqw 2cqw #001a2399); }
+.ap-place b { padding: .7cqw 1.5cqw; background: #082e32; color: #f1ffe4; border-radius: 2cqw; font-size: 2cqw; font-weight: 540; }
+.ap-place svg { width: 5cqw; height: 5cqw; stroke: #093b3a; animation: ap-pin 3.9s var(--ease) infinite; }
+.ap-place:nth-child(3) { left: 30%; top: 34%; }
+.ap-place:nth-child(4) { left: 85%; top: 59%; }
+.ap-place:nth-child(4) svg { animation-delay: 1.3s; }
+.ap-place:nth-child(5) { left: 79%; top: 78%; }
+.ap-place:nth-child(5) svg { animation-delay: 2.6s; }
+.ap-beacon { position: absolute; left: 56%; top: 42%; width: 2.5%; aspect-ratio: 1; border-radius: 50%; background: #a2ffe9; border: .38cqw solid white; box-shadow: 0 0 3cqw #24ffcc; }
+.ap-beacon span { position: absolute; inset: -15cqw; border-radius: 50%; border: .25cqw solid #a5ffe0; animation: ap-sweep 4.5s linear infinite; }
+.ap-beacon span:nth-child(2) { animation-delay: -1.5s; }
+.ap-beacon span:nth-child(3) { animation-delay: -3s; }
+@keyframes ap-sweep { from { transform: scale(.1); } to { transform: scale(2); opacity: 0; } }
+@keyframes ap-pin { 8% { transform: translateY(-2cqw); } 22%,100% { transform: none; } }
+.ap-bolt { background: radial-gradient(ellipse at center, #634208 0%, #281806 34%, #080707 74%); display: grid; place-items: center; }
+.ap-bolt div { position: relative; width: 45%; aspect-ratio: 1; border-radius: 23%; overflow: hidden; transform: rotate(-6deg); box-shadow: inset 0 0 0 1px #ffedb652, 0 3cqw 6cqw #02030999; animation: ap-float 5s ease-in-out infinite; }
+.ap-bolt img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 1.8cqw #ffe25569); }
+.ap-bolt span { position: absolute; border-radius: 50%; width: 55%; aspect-ratio: 1; border: 1px solid #ffcd588c; animation: ap-sweep 5.4s linear infinite; }
+.ap-bolt span:nth-child(2) { width: 68%; animation-delay: -1.8s; }
+.ap-bolt span:nth-child(3) { width: 81%; animation-delay: -3.6s; }
+@keyframes ap-float { 50% { transform: translateY(-1.2cqw) rotate(4deg); } }
+.ap-tile *, .ap-slide:not(.is-active) *, .ap-stage.is-paused .ap-slide * { animation-play-state: paused; }
+.ap-tile .ap-command { display: none; }
+.ap-tile .ap-bolt div { width: 51%; }
+.ap-tile .ap-mac { top: 9cqw; }
+.ap-tile .ap-phone { bottom: 6cqw; }
+.ap-tile .ap-desktop-bar { color: transparent; }

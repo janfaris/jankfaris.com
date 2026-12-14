@@ -4,6 +4,18 @@ import { postsEs } from './posts.es'
 
 const withoutLanguage = (pathname: string) => pathname.replace(/^\/es(?=\/|$)/, '') || '/'
 
+// The illustrated homepage has its own local fonts. Only the other routes
+// need the editorial stylesheet, so it never blocks the homepage's first paint.
+export function RouteAssets() {
+  const { pathname } = useLocation()
+  const route = withoutLanguage(pathname.replace(/\/$/, ''))
+  if (route === '/') {
+    return <link rel="preload" as="image" href="/bahia/san-juan.webp" fetchPriority="high" />
+  }
+  if (route === '/apps' || route === '/lab/player') return null
+  return <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=Archivo:wght@400..600&display=swap" />
+}
+
 export function ScrollToTop() {
   const { pathname } = useLocation()
   const previous = useRef(pathname)
@@ -30,7 +42,7 @@ export function RouteMeta({ title, description, children }: { title: string; des
 
 const SITE = 'https://www.janfaris.com'
 // Routes that exist in both languages (Ship Notes only where a translation exists).
-const BILINGUAL = new Set(['/', '/writing', '/resume', '/ai-readiness', '/apps', ...postsEs.map(post => `/writing/${post.slug}`)])
+const BILINGUAL = new Set(['/', '/writing', '/resume', '/ai-readiness', '/apps', '/apps/classic', ...postsEs.map(post => `/writing/${post.slug}`)])
 
 function setLink(selector: string, attributes: Record<string, string>) {
   let link = document.head.querySelector<HTMLLinkElement>(selector)

@@ -6,12 +6,14 @@ import type { Lang } from '../content'
 export const EMAIL = 'jankarlo.faris@outlook.com'
 
 type Text = Record<Lang, string>
+type Category = 'games' | 'apps' | 'web' | 'open'
 
 /** One spoken request in the Intent panel: what you say, and the app command it presses. */
 export type NotchLine = { say: string; did: string; effect: 'bigger' | 'center' | 'bold' }
 
 export type FeaturedProject = {
   name: string
+  category: Category
   /** An iPhone app's number in the order Jan started them (the maker's mark; ~/dink-club/marketing/jan-mark/apps.json). */
   number?: number
   link: string
@@ -36,6 +38,7 @@ export type FeaturedProject = {
 
 export type SmallProject = {
   name: string
+  category: Category
   number?: number
   link: string
   linkLabel: Text
@@ -48,6 +51,7 @@ export type SmallProject = {
 export const featured: FeaturedProject[] = [
   {
     name: 'Dink Club',
+    category: 'games',
     number: 7,
     link: 'https://playdinkclub.com',
     linkLabel: { en: 'Open Dink Club', es: 'Abrir Dink Club' },
@@ -70,6 +74,7 @@ export const featured: FeaturedProject[] = [
   },
   {
     name: 'PÚBLICO',
+    category: 'games',
     number: 4,
     link: 'https://publicopr.com',
     linkLabel: { en: 'Open PÚBLICO', es: 'Abrir PÚBLICO' },
@@ -93,6 +98,7 @@ export const featured: FeaturedProject[] = [
   },
   {
     name: 'Helm',
+    category: 'apps',
     number: 6,
     link: 'https://helm-relay.kept-opaque-relay-cloudflare.workers.dev',
     linkLabel: { en: 'Open Helm', es: 'Abrir Helm' },
@@ -110,6 +116,7 @@ export const featured: FeaturedProject[] = [
   },
   {
     name: 'Intent',
+    category: 'apps',
     link: 'https://intentmac.vercel.app',
     linkLabel: { en: 'Open Intent', es: 'Abrir Intent' },
     meta: { en: 'Mac app · Public beta · 2026', es: 'App para Mac · Beta pública · 2026' },
@@ -141,6 +148,7 @@ export const featured: FeaturedProject[] = [
   },
   {
     name: 'Lupa',
+    category: 'web',
     link: 'https://lupa-seven.vercel.app',
     linkLabel: { en: 'Open Lupa', es: 'Abrir Lupa' },
     meta: { en: 'Internal tool · 2026', es: 'Herramienta interna · 2026' },
@@ -164,6 +172,7 @@ export const featured: FeaturedProject[] = [
   },
   {
     name: 'Vantage',
+    category: 'web',
     link: 'https://vantagepr.vercel.app',
     linkLabel: { en: 'Open Vantage', es: 'Abrir Vantage' },
     meta: { en: 'Real estate · 2025', es: 'Bienes raíces · 2025' },
@@ -176,6 +185,7 @@ export const featured: FeaturedProject[] = [
   },
   {
     name: 'demotape',
+    category: 'open',
     link: 'https://github.com/janfaris/demotape',
     linkLabel: { en: 'View on GitHub', es: 'Ver en GitHub' },
     meta: { en: 'Open source · npm · 2026', es: 'Open source · npm · 2026' },
@@ -189,9 +199,14 @@ export const featured: FeaturedProject[] = [
   },
 ]
 
+export const clips = featured.filter(
+  (project): project is FeaturedProject & { video: NonNullable<FeaturedProject['video']> } => !!project.video,
+)
+
 export const alsoShipped: SmallProject[] = [
   {
     name: 'Janga',
+    category: 'apps',
     number: 3,
     link: 'https://apps.apple.com/us/app/janga/id6744530407',
     linkLabel: { en: 'View on the App Store', es: 'Ver en el App Store' },
@@ -201,6 +216,7 @@ export const alsoShipped: SmallProject[] = [
   },
   {
     name: 'Blok',
+    category: 'web',
     link: 'https://www.blokpr.co',
     linkLabel: { en: 'Open Blok', es: 'Abrir Blok' },
     meta: { en: 'PropTech · 2025', es: 'PropTech · 2025' },
@@ -212,6 +228,7 @@ export const alsoShipped: SmallProject[] = [
   },
   {
     name: 'Wandr',
+    category: 'web',
     link: 'https://wandrtravelai.com',
     linkLabel: { en: 'Open Wandr', es: 'Abrir Wandr' },
     meta: { en: 'Travel · 2025', es: 'Viajes · 2025' },
@@ -223,6 +240,7 @@ export const alsoShipped: SmallProject[] = [
   },
   {
     name: 'spanish-tone-spec',
+    category: 'open',
     link: 'https://www.npmjs.com/package/spanish-tone-spec',
     linkLabel: { en: 'View on npm', es: 'Ver en npm' },
     meta: { en: 'Open source · npm · 2026', es: 'Open source · npm · 2026' },
@@ -234,6 +252,7 @@ export const alsoShipped: SmallProject[] = [
   },
   {
     name: 'usableai',
+    category: 'web',
     link: 'https://instagram.com/usableai',
     linkLabel: { en: 'See @usableai', es: 'Ver @usableai' },
     meta: { en: 'Content engine · 2026', es: 'Motor de contenido · 2026' },
@@ -294,35 +313,38 @@ const en = {
   metaTitle: 'Jan Faris | AI engineer in Puerto Rico',
   metaDescription: 'Jan Faris ships real products with AI agents from San Juan, Puerto Rico: Dink Club, PÚBLICO, Helm and more. Lead AI Engineer at Cencora, previously Microsoft.',
   skip: 'Skip to content',
-  nav: { work: 'Work', apps: 'Apps', notes: 'Ship Notes', resume: 'Résumé', menu: 'Menu', close: 'Close menu', switchLabel: 'Leer en español', switchTo: 'ES' },
+  nav: { work: 'Work', about: 'About', apps: 'Apps', notes: 'Ship Notes', resume: 'Résumé', menu: 'Menu', close: 'Close menu', switchLabel: 'Leer en español', switchTo: 'ES' },
   sound: { on: 'Sound on', off: 'Sound off', label: 'Night sounds: coquís and waves' },
   hello: 'Say hello',
   hero: {
-    eyebrow: 'AI engineer in San Juan, Puerto Rico',
-    sub: 'I ship real products with AI agents, and share what works and what breaks. Lead AI Engineer at Cencora, previously Microsoft.',
-    work: 'See the work',
+    location: 'San Juan, Puerto Rico',
+    role: 'Lead AI Engineer at Cencora. Previously at Microsoft.',
+    sub: 'I build AI tools and games in English and Spanish.',
+    work: 'View work',
+    reel: 'Play project reel',
+    light: 'Light the bay',
+    stop: 'Stop show',
+    clips: 'projects',
+    back: 'Previous project',
+    next: 'Next project',
+    close: 'Close reel',
+    play: 'Watch demo',
+    details: 'Build details',
+    unavailable: 'This clip couldn’t play. Try the project link below.',
     follow: 'Follow the build on X',
     how: 'How I build',
   },
   island: {
-    steps: [
-      { title: 'Built in Puerto Rico.', body: 'I grew up here, and I build here. Local context is a moat, and Spanish-first software is bigger than people think.' },
-      { title: 'Native, not translated.', body: 'Lupa pitches local businesses in Puerto Rican Spanish. I open-sourced the tone system behind it as spanish-tone-spec.' },
-    ],
-    caption: 'The glow on this page is a nod to Mosquito Bay in Vieques, where the water lights up when you move through it.',
+    title: 'Built in Puerto Rico.',
+    intro: 'I grew up in Puerto Rico. When I built Lupa, I wanted its messages to sound like the Spanish I hear here every day.',
+    guide: 'I shared Lupa’s tone guide on npm so other developers can adapt their apps to the Spanish spoken in each region.',
     mapLabel: 'Map of Puerto Rico with San Juan marked',
   },
   work: {
-    title: 'Things I’ve shipped.',
-    sub: 'Twelve products built end to end. Two on npm, two on the App Store, and two in public beta.',
-    numbers: 'My iPhone apps carry a number, in the order I started them. Seven so far. Three reached the App Store; the first, from 2020, isn’t shown here.',
-    dial: 'Spin the dial',
-    stats: [
-      { value: '12', label: 'products shipped' },
-      { value: '2', label: 'npm packages' },
-      { value: '2', label: 'App Store apps' },
-    ],
-    also: 'Also shipped',
+    title: 'Selected work',
+    dial: 'Explore the app dial',
+    also: 'More projects',
+    groups: { all: 'All', games: 'Games', apps: 'Apps', web: 'Web', open: 'Open source' },
     pipeline: 'How it works',
     listening: 'Listening',
     notchLabel: 'Intent hears three requests, one in Spanish, and Word makes the title bigger, centers it, and makes it bold.',
@@ -336,7 +358,6 @@ const en = {
   },
   notes: {
     title: 'Ship Notes',
-    sub: 'What I learn shipping AI products, written down and numbered.',
     all: 'All Ship Notes',
     english: 'EN',
     tool: 'Weighing an AI idea? Try',
@@ -344,7 +365,7 @@ const en = {
     toolTail: 'a 3-minute decision tool.',
   },
   contact: {
-    title: 'Good work starts with a conversation.',
+    title: 'Let’s talk.',
     body: 'For conversations about useful AI, open source, or the tech community in Puerto Rico, say hello on LinkedIn or email me.',
     copy: 'Copy email',
     copied: 'Copied',
@@ -358,35 +379,38 @@ const es: typeof en = {
   metaTitle: 'Jan Faris | Ingeniero de IA en Puerto Rico',
   metaDescription: 'Jan Faris lanza productos reales con agentes de IA desde San Juan, Puerto Rico: Dink Club, PÚBLICO, Helm y más. Lead AI Engineer en Cencora, antes en Microsoft.',
   skip: 'Saltar al contenido',
-  nav: { work: 'Trabajo', apps: 'Apps', notes: 'Ship Notes', resume: 'Résumé', menu: 'Menú', close: 'Cerrar menú', switchLabel: 'Read in English', switchTo: 'EN' },
-  sound: { on: 'Sonido sí', off: 'Sonido no', label: 'Sonidos de noche: coquíes y olas' },
+  nav: { work: 'Trabajo', about: 'Sobre mí', apps: 'Apps', notes: 'Ship Notes', resume: 'Résumé', menu: 'Menú', close: 'Cerrar menú', switchLabel: 'Read in English', switchTo: 'EN' },
+  sound: { on: 'Silenciar', off: 'Escuchar', label: 'Sonidos de noche: coquíes y olas' },
   hello: 'Hablemos',
   hero: {
-    eyebrow: 'Ingeniero de IA en San Juan, Puerto Rico',
-    sub: 'Lanzo productos reales con agentes de IA y cuento lo que funciona y lo que se rompe. Lead AI Engineer en Cencora, antes en Microsoft.',
+    location: 'San Juan, Puerto Rico',
+    role: 'Lead AI Engineer en Cencora. Antes en Microsoft.',
+    sub: 'Creo herramientas de IA y juegos en español e inglés.',
+    work: 'Ver proyectos',
+    reel: 'Ver demos',
+    light: 'Ilumina la bahía',
+    stop: 'Detener show',
+    clips: 'proyectos',
+    back: 'Proyecto anterior',
+    next: 'Proyecto siguiente',
+    close: 'Cerrar demos',
+    play: 'Ver demo',
+    details: 'Detalles técnicos',
+    unavailable: 'El video no se pudo reproducir. Abre el proyecto abajo.',
     follow: 'Sigue el build en X',
     how: 'Cómo construyo (en inglés)',
-    work: 'Ver el trabajo',
   },
   island: {
-    steps: [
-      { title: 'Hecho en Puerto Rico.', body: 'Crecí aquí y construyo aquí. El contexto local es una ventaja, y el software en español primero es más grande de lo que parece.' },
-      { title: 'Nativo, no traducido.', body: 'Lupa le presenta propuestas a negocios locales en español puertorriqueño. El sistema de tono detrás está en npm como spanish-tone-spec.' },
-    ],
-    caption: 'El brillo de esta página es un guiño a la Bahía Mosquito en Vieques, donde el agua se ilumina cuando te mueves en ella.',
+    title: 'Hecho en Puerto Rico.',
+    intro: 'Crecí en Puerto Rico. Cuando creé Lupa, quería que sus mensajes sonaran al español que escucho aquí todos los días.',
+    guide: 'Publiqué la guía de tono de Lupa para que otros desarrolladores puedan escribir en el español de su gente.',
     mapLabel: 'Mapa de Puerto Rico con San Juan marcado',
   },
   work: {
-    title: 'Lo que he lanzado.',
-    sub: 'Doce productos de principio a fin. Dos en npm, dos en el App Store y dos en beta pública.',
-    numbers: 'Mis apps de iPhone llevan un número, en el orden en que las empecé. Van siete. Tres llegaron al App Store; la primera, de 2020, no está aquí.',
-    dial: 'Gira el dial',
-    stats: [
-      { value: '12', label: 'productos lanzados' },
-      { value: '2', label: 'paquetes npm' },
-      { value: '2', label: 'apps en el App Store' },
-    ],
-    also: 'También lancé',
+    title: 'Proyectos destacados',
+    dial: 'Explora el dial de apps',
+    also: 'Más proyectos',
+    groups: { all: 'Todos', games: 'Juegos', apps: 'Apps', web: 'Web', open: 'Código abierto' },
     pipeline: 'Cómo funciona',
     listening: 'Escuchando',
     notchLabel: 'Intent escucha tres peticiones, una en inglés, y Word agranda el título, lo centra y lo pone en negrita.',
@@ -400,7 +424,6 @@ const es: typeof en = {
   },
   notes: {
     title: 'Ship Notes',
-    sub: 'Lo que aprendo lanzando productos de IA, por escrito y numerado.',
     all: 'Todas las Ship Notes',
     english: 'EN',
     tool: '¿Evaluando una idea con IA? Prueba',
@@ -408,7 +431,7 @@ const es: typeof en = {
     toolTail: 'una herramienta de decisión de 3 minutos.',
   },
   contact: {
-    title: 'Las buenas ideas se conversan.',
+    title: 'Hablemos.',
     body: 'Para conversar sobre IA útil, open source o la comunidad tech de Puerto Rico, escríbeme por LinkedIn o por email.',
     copy: 'Copiar email',
     copied: 'Copiado',

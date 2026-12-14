@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 
-// The dial map (/apps): every iPhone app on a dial that is spun by hand. Runs in Chrome and in Safari's engine
+// The dial map (/apps/classic): every iPhone app on a dial that is spun by hand. Runs in Chrome and in Safari's engine
 // (the iphone-webkit project). What a script cannot feel is not checked here: the sound and the buzz.
 
 const name = (page: Page) => page.locator('.dm-name .sr-only')
@@ -23,7 +23,7 @@ async function spin(page: Page) {
 test('opens on the newest app and a spin carries it to another', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(String(error)))
-  await page.goto('/apps')
+  await page.goto('/apps/classic')
   await expect(name(page)).toHaveText('Dink Club', { timeout: 8000 })
   await spin(page)
   await expect(name(page)).not.toHaveText('Dink Club', { timeout: 6000 })
@@ -40,7 +40,7 @@ test('opens on the newest app and a spin carries it to another', async ({ page }
 })
 
 test('arrow keys and the buttons step one app at a time', async ({ page }) => {
-  await page.goto('/apps#4')
+  await page.goto('/apps/classic#4')
   await expect(name(page)).toHaveText('PÚBLICO', { timeout: 8000 })
   await page.keyboard.press('ArrowRight')
   await expect(page.locator('.dm-no')).toContainText('Nº 6')
@@ -55,7 +55,7 @@ test('on a short phone screen nothing sits on top of anything else', async ({ pa
   // link button, the arrows and the hint all landed on each other there).
   await page.setViewportSize({ width: 376, height: 570 })
   for (const hour of [7, 4]) {
-    await page.goto(`/apps#${hour}`)
+    await page.goto(`/apps/classic#${hour}`)
     await expect(page.locator('.dm-go')).toBeVisible({ timeout: 8000 })
     await page.waitForTimeout(2600)
     const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!
@@ -70,7 +70,7 @@ test('on a short phone screen nothing sits on top of anything else', async ({ pa
 })
 
 test('a tap on a number sends the dial to it', async ({ page }) => {
-  await page.goto('/apps#7')
+  await page.goto('/apps/classic#7')
   await expect(name(page)).toHaveText('Dink Club', { timeout: 8000 })
   await page.waitForTimeout(2600)
   const box = (await page.locator('.dm-box').boundingBox())!
@@ -84,9 +84,9 @@ test('a tap on a number sends the dial to it', async ({ page }) => {
 // Only apps that shipped or are hosted are on the dial. Nº 2 and Nº 5 never went public: their hours are empty and the
 // dial never rests there.
 test('the dial rests only on apps, and steps round past the empty hours', async ({ page }) => {
-  await page.goto('/apps#2')
+  await page.goto('/apps/classic#2')
   await expect(name(page)).toHaveText('Janga', { timeout: 8000 })
-  await page.goto('/apps#7')
+  await page.goto('/apps/classic#7')
   await page.reload()
   await expect(name(page)).toHaveText('Dink Club', { timeout: 8000 })
   await page.waitForTimeout(2600)
@@ -107,7 +107,7 @@ test('the dial rests only on apps, and steps round past the empty hours', async 
 })
 
 test('Spanish, and the way back to the homepage gives scrolling back', async ({ page }) => {
-  await page.goto('/es/apps#7')
+  await page.goto('/es/apps/classic#7')
   await expect(page.locator('.dm-state')).toHaveText('En el App Store', { timeout: 8000 })
   await page.locator('.dm-home').click()
   await expect(page).toHaveURL(/\/es\/?$/)
@@ -117,7 +117,7 @@ test('Spanish, and the way back to the homepage gives scrolling back', async ({ 
 // An iPhone gets its ticks while dragging from an unseen switch over the dial (see "Touch" in DialMap.tsx). A script
 // cannot feel the tap; this checks that the switch is there only where it is used, takes the finger, and goes back.
 test('the unseen switch for iPhone ticks lies over the dial only where it is used', async ({ page }) => {
-  await page.goto('/apps')
+  await page.goto('/apps/classic')
   await expect(name(page)).toHaveText('Dink Club', { timeout: 8000 })
   const used = await page.evaluate(() => typeof navigator.vibrate !== 'function' && window.matchMedia('(pointer: coarse)').matches)
   const feel = page.locator('.dm-feel')
@@ -138,18 +138,18 @@ test('the unseen switch for iPhone ticks lies over the dial only where it is use
 })
 
 // The ways in from the homepage: the dial in the footer, and the number on each numbered app's card.
-test('the homepage footer dial and the number chips open the dial', async ({ page }) => {
+test('the homepage footer dial and the number chips open the player', async ({ page }) => {
   await page.goto('/')
   const chip = page.locator('a.b-no', { hasText: 'Nº 4' }).first()
   await chip.scrollIntoViewIfNeeded()
   await expect(chip).toHaveAttribute('href', '/apps#4')
   await chip.click()
   await expect(page).toHaveURL(/\/apps#4$/)
-  await expect(name(page)).toHaveText('PÚBLICO', { timeout: 8000 })
+  await expect(page.locator('.ap-info h1')).toHaveText('PÚBLICO', { timeout: 8000 })
   await page.goto('/')
   const dial = page.locator('a.b-dial-link')
   await dial.scrollIntoViewIfNeeded()
   await dial.click()
-  await expect(page).toHaveURL(/\/apps$/)
-  await expect(name(page)).toHaveText('Dink Club', { timeout: 8000 })
+  await expect(page).toHaveURL(/\/apps#7$/)
+  await expect(page.locator('.ap-info h1')).toHaveText('Dink Club', { timeout: 8000 })
 })

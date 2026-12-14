@@ -1,10 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ArrowUpRight, Check } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { ArrowUpRight, Check, Play, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Lang } from '../content'
-import { alsoShipped, copy, featured, type FeaturedProject, type NotchLine } from './copy'
-import { gsap, ScrollTrigger } from './gsap'
-import { Scramble } from './Scramble'
+import { alsoShipped, clips, copy, featured, type FeaturedProject, type NotchLine } from './copy'
+import { useGalleryMotion, useParallax } from './usePortfolioMotion'
 import { HelmMirror } from './HelmMirror'
 
 type NotchBeat = { line: number; words: number; phase: 'idle' | 'listen' | 'done'; applied: number; ms: number }
@@ -107,144 +106,162 @@ function LupaLens({ steps, label }: { steps: string[]; label: string }) {
   </div>
 }
 
-function Panel({ project, lang, reduced }: { project: FeaturedProject; lang: Lang; reduced: boolean }) {
+type PlayClip = (index: number, source: HTMLButtonElement) => void
+
+function AppNumber({ number, lang }: { number: number; lang: Lang }) {
+  return <Link className="b-no" to={`${lang === 'es' ? '/es/apps' : '/apps'}#${number}`}
+    aria-label={lang === 'es' ? `Nº ${number} en el dial de mis apps` : `Nº ${number} on the dial of my apps`}>Nº {number}</Link>
+}
+
+type PanelProps = {
+  project: FeaturedProject
+  lang: Lang
+  reduced: boolean
+  preview: boolean
+  onHover: (project: FeaturedProject | null) => void
+  onPlay: PlayClip
+}
+
+/** Keep a decoded preview available between hovers without loading any clip
+ * on the first screen, or requesting it in the middle of a fast swipe. */
+function Preview({ src, active }: { src: string; active: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const video = ref.current
+    if (!video || !active) return
+    const start = () => {
+      if (document.hidden) { video.pause(); return }
+      if (!video.hasAttribute('src')) video.src = src
+      void video.play().catch(() => video.classList.remove('is-playing'))
+    }
+    const timer = window.setTimeout(() => {
+      start()
+      document.addEventListener('visibilitychange', start)
+    }, window.matchMedia('(pointer: coarse)').matches ? 270 : 70)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', start)
+      video.pause()
+      video.classList.remove('is-playing')
+    }
+  }, [src, active])
+  return <video ref={ref} muted playsInline loop preload="none" aria-hidden="true"
+    onPlaying={event => { if (active) event.currentTarget.classList.add('is-playing') }} />
+}
+
+function Panel({ project, lang, reduced, preview, onHover, onPlay }: PanelProps) {
   const t = copy[lang]
   const tint = project.tint ? { '--tint': project.tint } as CSSProperties : undefined
-  return <article className={`b-panel${project.video ? '' : ' b-panel-diagram'}${project.tint ? ' has-tint' : ''}`} style={tint}>
-    <h3 className="b-panel-name">{project.name}</h3>
-    <div className="b-frame">
-      {project.video
-        ? <video className="b-video" src={project.video.src} poster={project.video.poster} muted loop playsInline preload="none" aria-label={`${project.name} demo`} />
-        : project.notch
-          ? <IntentNotch key={lang} notch={project.notch} lang={lang} reduced={reduced} />
-          : project.helm
-            ? <HelmMirror say={project.helm.say[lang]} label={t.work.helmLabel} />
-            : project.pipeline && <LupaLens steps={project.pipeline[lang]} label={t.work.pipeline} />}
-      {project.route && <RouteBoard stops={project.route} />}
+  const plane = useRef<HTMLDivElement>(null)
+  useParallax(plane, reduced)
+  return <article data-project={project.name} className={`b-panel${project.video ? '' : ' b-panel-diagram'}`} style={tint}>
+    <div className="b-plane" ref={plane}>
+      <div className="b-frame">
+        {project.video
+          ? <button type="button" aria-haspopup="dialog" className="b-video" aria-label={`${t.hero.play} · ${project.name}`}
+              onPointerEnter={event => { if (event.pointerType === 'mouse') onHover(project) }}
+              onPointerLeave={() => onHover(null)}
+              onClick={event => { onHover(null); onPlay(clips.findIndex(clip => clip === project), event.currentTarget) }}>
+              <img src={project.video.poster} loading="lazy" width="800" height="500" alt="" />
+              <Preview src={project.video.src} active={preview && !reduced} />
+              <span><Play size={18} fill="currentColor" aria-hidden="true" /></span>
+            </button>
+          : project.notch
+            ? <IntentNotch key={lang} notch={project.notch} lang={lang} reduced={reduced} />
+            : project.helm
+              ? <HelmMirror say={project.helm.say[lang]} label={t.work.helmLabel} />
+              : project.pipeline && <LupaLens steps={project.pipeline[lang]} label={t.work.pipeline} />}
+        {project.route && <RouteBoard stops={project.route} />}
+        <div className="b-gloss" aria-hidden="true" />
+      </div>
     </div>
     <div className="b-panel-info">
-      <p className="b-meta">{project.number && <Link className="b-no" to={`${lang === 'es' ? '/es/apps' : '/apps'}#${project.number}`} aria-label={lang === 'es' ? `Nº ${project.number} en el dial de mis apps` : `Nº ${project.number} on the dial of my apps`}>Nº {project.number}</Link>}{project.meta[lang]}</p>
+      <p className="b-meta">{project.number && <AppNumber number={project.number} lang={lang} />}{project.meta[lang]}</p>
+      <h3 className="b-panel-name">
+        <a href={project.link} target="_blank" rel="noreferrer" aria-label={project.linkLabel[lang]}>{project.name}<ArrowUpRight size={24} strokeWidth={1.5} aria-hidden="true" /></a>
+      </h3>
       <p className="b-panel-body">{project.body[lang]}</p>
-      {project.note && <p className="b-panel-note">{project.note[lang]}</p>}
-      {project.stats && <dl className="b-panel-stats">
-        {project.stats.map(stat => <div key={stat.value}><dt>{stat.label[lang]}</dt><dd>{stat.value}</dd></div>)}
-      </dl>}
-      <p className="b-tech">{project.tech.join(' / ')}</p>
-      <a className="b-link" href={project.link} target="_blank" rel="noreferrer">{project.linkLabel[lang]}<ArrowUpRight size={16} strokeWidth={1.75} /></a>
+      <details className="b-build">
+        <summary>{t.hero.details}<Plus size={16} aria-hidden="true" /></summary>
+        {project.stats && <dl className="b-panel-stats">
+          {project.stats.map(stat => <div key={stat.value}><dt>{stat.label[lang]}</dt><dd>{stat.value}</dd></div>)}
+        </dl>}
+        {project.note && <p>{project.note[lang]}</p>}
+        <p className="b-tech">{project.tech.join(' / ')}</p>
+        {project.number === 7 && <Link className="b-link" to="/writing/shipping-a-game-with-an-agent">{t.hero.how}<ArrowUpRight size={15} /></Link>}
+      </details>
     </div>
   </article>
 }
 
-/**
- * Selected work. On wide screens the section becomes a horizontal reel driven
- * by vertical scroll, and each product is revealed through a widening lens.
- * Narrow screens, reduced motion, and no-JS get the same content as a column.
- */
-export function WorkReel({ lang, reduced }: { lang: Lang; reduced: boolean }) {
-  const t = copy[lang]
+type Group = 'all' | FeaturedProject['category']
+
+export function WorkReel({ lang, reduced, onPlay, paused }: { lang: Lang; reduced: boolean; onPlay: PlayClip; paused: boolean }) {
+  const t = copy[lang].work
+  const [group, setGroup] = useState<Group>('all')
   const section = useRef<HTMLElement>(null)
-  const track = useRef<HTMLDivElement>(null)
+  const remember = useGalleryMotion(section, reduced, group)
+  const [hovered, setHovered] = useState<FeaturedProject | null>(null)
+  const [playing, setPlaying] = useState<FeaturedProject | null>(null)
 
-  useLayoutEffect(() => {
-    const root = section.current
-    const rail = track.current
-    if (!root || !rail) return
-    const media = gsap.matchMedia()
-    media.add({ wide: '(min-width: 900px)' }, context => {
-      const { wide } = context.conditions as Record<string, boolean>
-      if (reduced) return
-      if (!wide) {
-        // Phones get a compositor-only reveal; animating clip-path over video repaints every frame.
-        gsap.utils.toArray<HTMLElement>('.b-frame', root).forEach(frame => gsap.fromTo(frame,
-          { autoAlpha: .2, scale: .9, y: 48 },
-          { autoAlpha: 1, scale: 1, y: 0, ease: 'none', scrollTrigger: { trigger: frame, start: 'top 98%', end: 'top 58%', scrub: .5 } }))
-        return
-      }
-      root.classList.add('is-reel')
-      const distance = () => Math.max(0, rail.scrollWidth - window.innerWidth)
-      const size = () => { root.style.height = `${distance() + window.innerHeight}px` }
-      size()
-      ScrollTrigger.addEventListener('refreshInit', size)
-      const pan = gsap.to(rail, {
-        x: () => -distance(),
-        ease: 'none',
-        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: .7, invalidateOnRefresh: true },
-      })
-      gsap.utils.toArray<HTMLElement>('.b-panel', root).forEach(panel => {
-        const frame = panel.querySelector('.b-frame')
-        const name = panel.querySelector('.b-panel-name')
-        if (frame) gsap.fromTo(frame,
-          { clipPath: 'circle(8% at 50% 50%)' },
-          { clipPath: 'circle(75% at 50% 50%)', ease: 'none', scrollTrigger: { trigger: panel, containerAnimation: pan, start: 'left 96%', end: 'left 32%', scrub: true } })
-        if (name) gsap.fromTo(name,
-          { xPercent: 14 },
-          { xPercent: -8, ease: 'none', scrollTrigger: { trigger: panel, containerAnimation: pan, start: 'left right', end: 'right left', scrub: true } })
-      })
-      return () => {
-        ScrollTrigger.removeEventListener('refreshInit', size)
-        root.style.height = ''
-        root.classList.remove('is-reel')
-      }
-    })
-    return () => media.revert()
-  }, [reduced])
-
-  // Demos play only while on screen, and never under reduced motion. Phones
-  // decode one at a time: only the most visible demo plays.
+  // On a phone there is no hover. Let the single most visible clip play
+  // once its frame is on screen. Leave the posters in place for Data Saver.
   useEffect(() => {
     const root = section.current
-    if (!root) return
-    const single = window.matchMedia('(max-width: 899px), (pointer: coarse)').matches
-    const videos = Array.from(root.querySelectorAll('video'))
-    const ratios = new Map<HTMLVideoElement, number>()
-    videos.forEach(video => { video.controls = reduced })
-    const sync = () => {
-      const threshold = single ? .6 : .35
-      const best = single ? [...ratios].sort((a, b) => b[1] - a[1])[0]?.[0] : undefined
-      for (const video of videos) {
-        const ratio = ratios.get(video) ?? 0
-        const play = !reduced && ratio >= threshold && (!single || video === best)
-        if (play && video.paused) void video.play().catch(() => undefined)
-        else if (!play && !video.paused) video.pause()
-      }
-    }
+    const connection = (navigator as Navigator & { connection?: { saveData: boolean } }).connection
+    if (!root || reduced || paused || connection?.saveData || !matchMedia('(pointer: coarse)').matches) return
+    const ratios = new Map<Element, number>()
     const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => ratios.set(entry.target as HTMLVideoElement, entry.intersectionRatio))
-      sync()
-    }, { threshold: [0, .35, .6, .8, 1] })
-    videos.forEach(video => observer.observe(video))
+      for (const entry of entries) ratios.set(entry.target, entry.intersectionRatio)
+      const [best] = [...ratios].filter(([, r]) => r >= .62).sort((a, b) => b[1] - a[1])
+      const name = best?.[0].closest<HTMLElement>('article')?.dataset.project
+      setPlaying(clips.find(clip => clip.name === name) ?? null)
+    }, { threshold: [0, .62, .8, 1] })
+    root.querySelectorAll('.b-video').forEach(button => observer.observe(button))
     return () => observer.disconnect()
-  }, [reduced])
+  }, [group, reduced, paused])
 
-  return <section className="b-work" id="work" ref={section} aria-labelledby="b-work-title">
-    <div className="b-work-stage">
-      <div className="b-track" ref={track}>
-        <div className="b-work-intro">
-          <h2 className="b-h2" id="b-work-title"><Scramble text={t.work.title} /></h2>
-          <p className="b-lede">{t.work.sub}</p>
-          <p className="b-numbers">{t.work.numbers} <Link className="b-inline" to={lang === 'es' ? '/es/apps' : '/apps'}>{t.work.dial}</Link></p>
-          <dl className="b-proof">
-            {t.work.stats.map(stat => <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}
-          </dl>
-        </div>
-        {featured.map(project => <Panel key={project.name} project={project} lang={lang} reduced={reduced} />)}
-        <article className="b-panel b-panel-also">
-          <h3 className="b-also-title"><Scramble text={t.work.also} /></h3>
-          <ul>
-            {alsoShipped.map(project => <li key={project.name}>
-              <div className="b-also-media" aria-hidden={!project.image && !project.code}>
-                {project.image ? <img src={project.image.src} alt={project.image.alt[lang]} loading="lazy" /> : project.code ? <code>{project.code}</code> : <span>@{project.name}</span>}
-              </div>
-              <div>
-                <h4>{project.name}</h4>
-                <p className="b-meta">{project.number && <Link className="b-no" to={`${lang === 'es' ? '/es/apps' : '/apps'}#${project.number}`} aria-label={lang === 'es' ? `Nº ${project.number} en el dial de mis apps` : `Nº ${project.number} on the dial of my apps`}>Nº {project.number}</Link>}{project.meta[lang]}</p>
-                <p>{project.body[lang]}</p>
-                <a className="b-link" href={project.link} target="_blank" rel="noreferrer">{project.linkLabel[lang]}<ArrowUpRight size={15} strokeWidth={1.75} /></a>
-              </div>
-            </li>)}
-          </ul>
-        </article>
-      </div>
+  const matches = (project: { category: FeaturedProject['category'] }) => group === 'all' || project.category === group
+  const main = featured.filter(matches)
+  const more = alsoShipped.filter(matches)
+  const groups = Object.keys(t.groups) as Group[]
+
+  return <section className="b-work b-wrap" id="work" ref={section} aria-labelledby="b-work-title">
+    <div className="b-section-head">
+      <h2 className="b-h2" id="b-work-title">{t.title}</h2>
+      <Link className="b-link b-app-link" to={lang === 'es' ? '/es/apps' : '/apps'}>
+        <img src="/dial/dial-mid.svg" alt="" width="29" height="29" />{t.dial}<ArrowUpRight size={17} />
+      </Link>
     </div>
+    <div className="b-filters" role="group" aria-label={t.title}>
+      {groups.map(key => <button type="button" key={key} aria-pressed={key === group} onClick={() => {
+          if (group === key) return
+          remember()
+          setPlaying(null)
+          setHovered(null)
+          setGroup(key)
+        }}>
+        {t.groups[key]}{key === 'all' && <sup>{featured.length + alsoShipped.length}</sup>}
+      </button>)}
+    </div>
+    <div className="b-track">
+      {main.map(project => <Panel key={project.name} project={project} lang={lang}
+        reduced={reduced} preview={!paused && (hovered ?? playing) === project} onHover={setHovered} onPlay={onPlay} />)}
+    </div>
+    {more.length > 0 && <div className="b-also">
+      <h3 className="b-also-title">{t.also}</h3>
+      <ul>
+        {more.map(project => <li key={project.name} data-project={project.name}>
+          <div className="b-also-media" aria-hidden="true">
+            {project.image ? <img src={project.image.src} alt="" loading="lazy" /> : project.code ? <code>{project.code}</code> : <span>@{project.name}</span>}
+          </div>
+          <div>
+            <p className="b-meta">{project.number && <AppNumber number={project.number} lang={lang} />}{project.meta[lang]}</p>
+            <h4><a href={project.link} target="_blank" rel="noreferrer" aria-label={project.linkLabel[lang]}>{project.name}<ArrowUpRight size={18} aria-hidden="true" /></a></h4>
+          </div>
+          <p>{project.body[lang]}</p>
+        </li>)}
+      </ul>
+    </div>}
   </section>
 }

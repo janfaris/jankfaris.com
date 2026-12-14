@@ -367,7 +367,7 @@ export default function DialMap({ lang }: { lang: Lang }) {
         <span>{t.home}</span>
       </Link>
       <div className="dm-actions">
-        <Link className="dm-chip" to={lang === 'es' ? '/apps' : '/es/apps'} hrefLang={lang === 'es' ? 'en' : 'es'} aria-label={t.switchLabel}>{t.switchTo}</Link>
+        <Link className="dm-chip" to={`${lang === 'es' ? '' : '/es'}/apps/classic#${shown}`} hrefLang={lang === 'es' ? 'en' : 'es'} aria-label={t.switchLabel}>{t.switchTo}</Link>
         <button className="dm-chip" type="button" aria-pressed={soundOn} onClick={() => setSoundOn(!soundOn)}>{soundOn ? t.soundOn : t.soundOff}</button>
       </div>
     </header>
