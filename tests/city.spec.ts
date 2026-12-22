@@ -33,7 +33,7 @@ for (const path of ['/', '/es']) {
     test.setTimeout(90_000)
     await calm(page)
     await openCity(page, path)
-    for (const [width, height] of [[360, 640], [375, 553], [390, 664], [430, 814], [820, 1180], [1024, 768], [1440, 900]]) {
+    for (const [width, height] of [[320, 568], [360, 640], [375, 553], [390, 664], [430, 814], [667, 375], [844, 340], [820, 1180], [1024, 768], [1440, 900]]) {
       await page.setViewportSize({ width, height })
       const found = await page.evaluate(async () => {
         const hits: string[] = [], bar = document.querySelector('.c-ask')!, head = document.querySelector('.c-brand')!
@@ -48,7 +48,7 @@ for (const path of ['/', '/es']) {
             if (hidden) hits.push(`${stop.id}: ${words.textContent}`)
           }
         }
-        const lastButton = document.querySelector('.c-acts')!.getBoundingClientRect(), footer = document.querySelector('.c-end footer')!.getBoundingClientRect()
+        const lastButton = document.querySelector('.c-acts')!.getBoundingClientRect(), footer = document.querySelector('.c-end footer p')!.getBoundingClientRect()
         return { hits, sideways: document.documentElement.scrollWidth - innerWidth, overlap: footer.top < lastButton.bottom + 8 }
       })
       expect(found, `${path} at ${width}x${height}`).toEqual({ hits: [], sideways: 0, overlap: false })
@@ -119,7 +119,7 @@ test('without WebGL the page still reads, plays its clips and takes requests', a
   await expect(page.locator('.c-say')).toContainText('The 3D map can’t run in this browser')
   await expect(page.locator('.c-chips button')).toHaveText(['Show me the iPhone game', 'Ponlo en español'])
   // The clip never covers the words, and neither ends up under the bar.
-  for (const [width, height] of [[375, 553], [390, 664], [1440, 900]]) {
+  for (const [width, height] of [[375, 553], [390, 664], [667, 375], [844, 340], [1440, 900]]) {
     await page.setViewportSize({ width, height })
     const covered = await page.evaluate(async () => {
       const bad: string[] = []

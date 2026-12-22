@@ -41,7 +41,8 @@ type View = { pos: THREE.Vector3; look: THREE.Vector3; shift: [number, number]; 
 type Away = View & { from: [number, number, number]; turn: number; ground: number }
 
 /** Phones get the smaller map, a smaller shadow map and fewer cars. */
-export const PHONE = '(max-width:760px)'
+/** Upright or sideways. index.html asks the same to start loading the right map. */
+export const PHONE = '(max-width:760px), (max-height:480px)'
 const LIFT = 1.5 // heights are drawn 1.5x so the old city's hills read from far away
 const SW = 150, SH = SW * .625 // a screen's size in metres
 const NAME = [1146, -682] as const // the south end of Laguna del Condado
