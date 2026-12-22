@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 
+// The Orbit sculpture (src/HeroField.tsx) was made for an earlier homepage. Today it is the backdrop of the résumé.
+
 type OrbitTelemetry = { draws: number; matrix: string; time: number; strength: number; dropFrames: boolean }
 
 // Read the values actually submitted to WebGL, not only a DOM "running" flag.
@@ -43,7 +45,7 @@ async function telemetry(page: Page) {
 }
 
 async function openOrbit(page: Page) {
-  await page.goto('/')
+  await page.goto('/resume')
   await page.locator('.sculpture-stage').scrollIntoViewIfNeeded()
   await expect(page.locator('.sculpture-stage')).toHaveAttribute('data-state', 'ready')
 }
@@ -52,6 +54,10 @@ test('starts and rotates even when Safari delays the visibility observer', async
   await page.setViewportSize({ width: 390, height: 400 })
   await page.addInitScript(() => { IntersectionObserver.prototype.observe = function () {} })
   await openOrbit(page)
+  // The résumé opens on the sculpture, so leave and come back: scrolling alone has to stop it and start it again.
+  await page.locator('.footer').scrollIntoViewIfNeeded()
+  await expect(page.locator('.sculpture-stage')).toHaveAttribute('data-motion', 'paused')
+  await page.locator('.sculpture-stage').scrollIntoViewIfNeeded()
   const before = await telemetry(page)
   await expect.poll(async () => (await telemetry(page)).draws).toBeGreaterThan(before.draws + 4)
   await expect.poll(async () => (await telemetry(page)).matrix).not.toBe(before.matrix)
@@ -101,7 +107,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
         return original.apply(this, args)
       } as typeof original
     })
-    await page.goto('/')
+    await page.goto('/resume')
     const stage = page.locator('.sculpture-stage')
     await stage.scrollIntoViewIfNeeded()
     await expect(stage).toHaveAttribute('data-state', 'fallback')
@@ -109,7 +115,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     const transform = await fallback.evaluate(el => getComputedStyle(el).transform)
     await expect.poll(() => fallback.evaluate(el => getComputedStyle(el).transform)).not.toBe(transform)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-    await page.locator('#contact').scrollIntoViewIfNeeded()
+    await page.locator('.footer').scrollIntoViewIfNeeded()
     await expect.poll(() => fallback.evaluate(el => getComputedStyle(el).animationPlayState)).toBe('paused')
   })
 }
