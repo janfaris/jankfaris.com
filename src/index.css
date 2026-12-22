@@ -122,8 +122,9 @@ body::before {
     --dur-base: 1ms;
     --dur-slow: 1ms;
   }
-  /* The homepage (.bahia-route) manages motion with its own footer switch. */
-  html:not(.bahia-route) *, html:not(.bahia-route) *::before, html:not(.bahia-route) *::after {
+  /* The pages with .bahia-route manage motion with their own switch. :where() keeps this weaker than any class, so a
+     component can still ask for gentle motion, as the résumé's sculpture does (.sculpture-fallback in App.css). */
+  html:not(:where(.bahia-route)) *, html:not(:where(.bahia-route)) *::before, html:not(:where(.bahia-route)) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
