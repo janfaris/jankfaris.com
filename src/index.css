@@ -131,20 +131,8 @@ body::before {
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
   }
-  /* The dot motifs stop outright and hold their resting shape. Letting the
-     blanket rule above fast-forward them would land every wave dot on
-     translateY(0) — a straight line instead of a wave. */
-  .pr-map circle { animation: none; }
-  .dot-wave circle {
-    animation: none;
-    transform: translateY(var(--y));
-  }
 
   /* Entrance states resolve to their finished form with no travel. */
-  [data-reveal],
-  .display .reveal-word,
-  .hero-foot,
-  .hero-status,
   .hero-cta,
   .proofbar {
     opacity: 1 !important;

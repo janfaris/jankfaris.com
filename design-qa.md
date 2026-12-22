@@ -1,5 +1,7 @@
 # Portfolio dashboard design QA
 
+A record of the dashboard homepage, which was removed in December 2026.
+
 Date: 2026-09-08
 Branch: codex/ana-inspired-portfolio
 Source: https://ana.sh/
