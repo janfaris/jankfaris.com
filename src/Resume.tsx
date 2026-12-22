@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import './index.css'
 import './App.css'
 import { HeroField } from './HeroField.tsx'
-import { content as siteContent, type Lang } from './content'
+import { proofBar, type Lang } from './content'
 
 interface Props { lang?: Lang }
 
@@ -200,7 +200,6 @@ function TimelineStop({ stop, index }: { stop: Stop; index: number }) {
 }
 
 export default function Resume({ lang = 'en' }: Props) {
-  const c = siteContent[lang]
   const t = copy[lang]
 
   useEffect(() => {
@@ -256,7 +255,7 @@ export default function Resume({ lang = 'en' }: Props) {
         <section className="resume-block">
           <h2 className="section-title">{t.numbers}</h2>
           <div className="proofbar resume-proofbar">
-            {c.proofBar.map((item) => (
+            {proofBar[lang].map((item) => (
               <div key={item.label} className="proofbar-item">
                 <span className="proofbar-value">{item.value}</span>
                 <span className="proofbar-label">{item.label}</span>

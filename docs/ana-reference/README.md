@@ -3,6 +3,8 @@
 Captured 2026-09-08 from https://ana.sh/ using Codex's in-app browser.
 This branch is a local portfolio adaptation for Jan Faris; it is not a deployment.
 
+The dashboard described here was removed in December 2026. Of its files in public/dashboard, only the dark San Juan map and its attribution remain (the app player uses them).
+
 ## Observed design
 
 - Desktop: 1440 × 1000 CSS pixels at 1×. Header 69px; profile sidebar 380px.

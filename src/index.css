@@ -122,28 +122,17 @@ body::before {
     --dur-base: 1ms;
     --dur-slow: 1ms;
   }
-  /* The homepage (.bahia-route) manages motion with its own footer switch. */
-  html:not(.bahia-route) *, html:not(.bahia-route) *::before, html:not(.bahia-route) *::after {
+  /* The pages with .bahia-route manage motion with their own switch. :where() keeps this weaker than any class, so a
+     component can still ask for gentle motion, as the résumé's sculpture does (.sculpture-fallback in App.css). */
+  html:not(:where(.bahia-route)) *, html:not(:where(.bahia-route)) *::before, html:not(:where(.bahia-route)) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
   }
-  /* The dot motifs stop outright and hold their resting shape. Letting the
-     blanket rule above fast-forward them would land every wave dot on
-     translateY(0) — a straight line instead of a wave. */
-  .pr-map circle { animation: none; }
-  .dot-wave circle {
-    animation: none;
-    transform: translateY(var(--y));
-  }
 
   /* Entrance states resolve to their finished form with no travel. */
-  [data-reveal],
-  .display .reveal-word,
-  .hero-foot,
-  .hero-status,
   .hero-cta,
   .proofbar {
     opacity: 1 !important;

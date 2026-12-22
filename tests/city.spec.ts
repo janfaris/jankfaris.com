@@ -113,6 +113,10 @@ test('without WebGL the page still reads, plays its clips and takes requests', a
   await openCity(page, '/', 'flat')
   await expect(page.locator('h1')).toBeInViewport()
   await expect(page.locator('.c-project video')).toHaveCount(4)
+  for (const clip of await page.locator('.c-project video').all()) {
+    await expect(clip).toHaveAttribute('playsinline', '')
+    await expect(clip).toHaveAttribute('poster', /\.jpg$/)
+  }
   await ask(page, 'open Helm')
   await expect(page.locator('#helm h2')).toBeInViewport()
   await ask(page, 'fly me to Condado')
@@ -134,6 +138,42 @@ test('without WebGL the page still reads, plays its clips and takes requests', a
     })
     expect(covered, `${width}x${height}`).toEqual([])
   }
+})
+
+test('project clips play only while their screen is in view, and follow live reduced-motion changes', async ({ page }) => {
+  test.setTimeout(120_000)
+  // The clips are pictures on the city's screens and never join the document, so keep each one as the page makes it.
+  await page.addInitScript(() => {
+    const clips: HTMLVideoElement[] = [], create = document.createElement
+    Object.assign(window, { clips })
+    document.createElement = function (this: Document, ...args: Parameters<typeof create>) {
+      const element = Reflect.apply(create, this, args)
+      if (element instanceof HTMLVideoElement) clips.push(element)
+      return element
+    } as typeof create
+  })
+  const playing = () => page.evaluate(() => (window as typeof window & { clips: HTMLVideoElement[] }).clips
+    .filter(clip => !clip.paused).map(clip => new URL(clip.src).pathname))
+  const moving = () => page.evaluate(() => (window as typeof window & { clips: HTMLVideoElement[] }).clips.some(clip => !clip.paused && clip.currentTime > 0))
+  const show = (id: string) => page.locator(`#${id}`).evaluate((section: HTMLElement) => scrollTo(0, section.offsetTop + (section.offsetHeight - innerHeight) * .4))
+  await calm(page)
+  await openCity(page)
+  expect(await playing()).toEqual([])
+  await show('dink')
+  await page.waitForTimeout(1000)
+  expect(await playing()).toEqual([])
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect.poll(playing, { timeout: 40_000 }).toEqual(['/demos/dinkclub.mp4'])
+  await expect.poll(moving, { timeout: 15_000 }).toBe(true)
+  expect(await page.evaluate(() => (window as typeof window & { clips: HTMLVideoElement[] }).clips.every(clip => clip.muted && clip.playsInline))).toBe(true)
+  await show('helm')
+  await expect.poll(playing).toEqual(['/demos/helm.mp4'])
+  await show('path')
+  await expect.poll(playing).toEqual([])
+  await show('helm')
+  await expect.poll(playing).toEqual(['/demos/helm.mp4'])
+  await calm(page)
+  await expect.poll(playing).toEqual([])
 })
 
 test('links shared from earlier homepages still land in the right place', async ({ page }) => {
