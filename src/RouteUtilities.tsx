@@ -12,9 +12,12 @@ export function RouteAssets() {
   if (route === '/') {
     return <link rel="preload" as="image" href="/bahia/san-juan.webp" fetchPriority="high" />
   }
-  if (route === '/apps' || route === '/apps/classic' || route === '/lab/player') return null
+  if (route === '/apps' || route === '/apps/classic' || route === '/lab/player' || route === '/lab/city') return null
   return <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=Archivo:wght@400..600&display=swap" />
 }
+
+// These pages switch EN/ES in place, keeping the reader's position.
+const SWITCHES_IN_PLACE = new Set(['/', '/lab/city'])
 
 export function ScrollToTop() {
   const { pathname } = useLocation()
@@ -23,8 +26,8 @@ export function ScrollToTop() {
   useEffect(() => {
     const from = previous.current
     previous.current = pathname
-    // The homepage switches EN/ES in place, keeping the reader's position.
-    if (from !== pathname && withoutLanguage(from) === '/' && withoutLanguage(pathname) === '/') return
+    const page = withoutLanguage(pathname)
+    if (from !== pathname && withoutLanguage(from) === page && SWITCHES_IN_PLACE.has(page)) return
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
   }, [pathname])
 
