@@ -5,7 +5,7 @@ import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useSta
 import { Link, useNavigate } from 'react-router-dom'
 import type { Lang } from '../content'
 import { EMAIL, socials } from '../bahia/copy'
-import { readReducedPreference } from '../bahia/motion'
+import { readReducedPreference, writeReducedPreference } from '../bahia/motion'
 import { career, copy, more, work, type Section } from './copy'
 import { Gate } from './Gate'
 import { clockText, hourNow } from './light'
@@ -13,7 +13,7 @@ import { runPage, type Page } from './page'
 import { PHONE } from './scene'
 import { useVoice } from './useVoice'
 
-const paths: Record<Lang, string> = { en: '/lab/city', es: '/es/lab/city' }
+const paths: Record<Lang, string> = { en: '/', es: '/es' }
 const LINKEDIN = socials.find(s => s.label === 'LinkedIn')!.href
 const NIGHT = '#050845' // the sky before the first light, and what index.html shows while the page loads
 
@@ -23,11 +23,14 @@ const watchPhone = (changed: () => void) => {
   return () => media.removeEventListener('change', changed)
 }
 
-/** A test of a new homepage. It lives at /lab/city, is not linked from anywhere, and asks search engines to skip it. */
+/** Links shared from earlier homepages, and where they land on this one. */
+const oldAnchors: Record<string, Section> = { about: 'path', experience: 'path', contact: 'hello' }
+
+/** The homepage: a flight over San Juan, with a bar that does what you ask. The one before it is at /lab/bahia. */
 export default function CityPage({ lang }: { lang: Lang }) {
   const t = copy[lang], other: Lang = lang === 'en' ? 'es' : 'en'
   const root = useRef<HTMLDivElement>(null), page = useRef<Page>(null), input = useRef<HTMLInputElement>(null), email = useRef<HTMLButtonElement>(null)
-  const [reduced] = useState(readReducedPreference)
+  const [reduced, setReduced] = useState(readReducedPreference)
   const [firstClock] = useState(() => clockText(hourNow())) // the city keeps it moving from here
   const [flat, setFlat] = useState(false)
   const [say, setSay] = useState('')
@@ -69,6 +72,23 @@ export default function CityPage({ lang }: { lang: Lang }) {
     document.documentElement.lang = lang
     document.querySelector('meta[name="description"]')?.setAttribute('content', t.metaDescription)
   }, [lang, t])
+
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)'), sync = () => setReduced(readReducedPreference())
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [])
+
+  const openShared = useEffectEvent(() => {
+    const view = new URLSearchParams(location.search).get('view')
+    if (view === 'writing') return navigate(lang === 'es' ? '/es/writing' : '/writing', { replace: true })
+    const target = view === 'work' ? 'work' : location.hash.slice(1)
+    if (target) document.getElementById(oldAnchors[target] ?? target)?.scrollIntoView()
+  })
+  useEffect(() => {
+    const frame = requestAnimationFrame(openShared)
+    return () => cancelAnimationFrame(frame)
+  }, [])
 
   const switchTo = useEffectEvent((to: Lang) => navigate(paths[to]))
   const startLang = useEffectEvent(() => lang)
@@ -189,7 +209,9 @@ export default function CityPage({ lang }: { lang: Lang }) {
               <p>
                 {socials.filter(s => s.href !== LINKEDIN).map(s => <a key={s.label} href={s.href}>{s.label}</a>)}
                 <Link to={lang === 'es' ? '/es/writing' : '/writing'}>{t.notes}</Link>
+                <Link to={lang === 'es' ? '/es/apps' : '/apps'}>{t.apps}</Link>
                 <Link to={lang === 'es' ? '/es/resume' : '/resume'}>{t.resume}</Link>
+                <button type="button" onClick={() => { writeReducedPreference(!reduced); setReduced(!reduced) }}>{reduced ? t.motionOn : t.motionOff}</button>
               </p>
               <p>{t.credit} © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://overturemaps.org">Overture Maps Foundation</a></p>
             </footer>
@@ -201,7 +223,7 @@ export default function CityPage({ lang }: { lang: Lang }) {
         <p className="c-say" role="status">{say}</p>
         {/* Pressing a suggestion must not take focus from the field, or the row would close before the click lands. */}
         <div className="c-chips" onPointerDown={event => event.preventDefault()}>
-          {t.chips.map(words => <button type="button" key={words} onClick={() => ask(words)}>{words}</button>)}
+          {t.chips.slice(flat ? 2 : 0).map(words => <button type="button" key={words} onClick={() => ask(words)}>{words}</button>)}
         </div>
         <div className="c-field">
           <Pointer width={20} />

@@ -20,9 +20,9 @@ const bayFallback = <div style={{ minHeight: '100svh', background: '#02060c' }} 
 const cityFallback = <div style={{ minHeight: '100svh', background: '#050845' }} />
 
 const storedTheme = localStorage.getItem('theme')
-// The homepage is dark-only; index.html marks it before the first paint.
-const bayRoute = document.documentElement.classList.contains('bahia-route')
-document.documentElement.classList.toggle('light', !bayRoute && storedTheme !== 'dark')
+// The homepage and the app players are dark-only; index.html marks them before the first paint.
+const page = document.documentElement.classList
+page.toggle('light', !page.contains('city-route') && !page.contains('bahia-route') && storedTheme !== 'dark')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -35,16 +35,17 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/es/lab/player" element={<Navigate to={'/es/apps' + window.location.hash} replace />} />
         <Route path="/lab/island" element={<Suspense fallback={<p style={{ padding: 40 }}>Opening the island…</p>}><IslandExperience /></Suspense>} />
         <Route path="/lab/three" element={<Suspense fallback={<p style={{ padding: 40 }}>Loading motion studies…</p>}><ThreeLab /></Suspense>} />
-        <Route path="/lab/city" element={<Suspense fallback={cityFallback}><CityPage lang="en" /></Suspense>} />
-        <Route path="/es/lab/city" element={<Suspense fallback={cityFallback}><CityPage lang="es" /></Suspense>} />
-        <Route path="/" element={<Suspense fallback={bayFallback}><BahiaPage lang="en" /></Suspense>} />
-        <Route path="/es" element={<Suspense fallback={bayFallback}><BahiaPage lang="es" /></Suspense>} />
+        {/* The homepage before this one, kept to look at. */}
+        <Route path="/lab/bahia" element={<Suspense fallback={bayFallback}><BahiaPage lang="en" /></Suspense>} />
+        <Route path="/es/lab/bahia" element={<Suspense fallback={bayFallback}><BahiaPage lang="es" /></Suspense>} />
+        <Route path="/" element={<Suspense fallback={cityFallback}><CityPage lang="en" /></Suspense>} />
+        <Route path="/es" element={<Suspense fallback={cityFallback}><CityPage lang="es" /></Suspense>} />
         <Route path="/apps" element={<Suspense fallback={bayFallback}><AppPlayer lang="en" /></Suspense>} />
         <Route path="/es/apps" element={<Suspense fallback={bayFallback}><AppPlayer lang="es" /></Suspense>} />
         <Route path="/apps/classic" element={<Suspense fallback={bayFallback}><DialMap lang="en" /></Suspense>} />
         <Route path="/es/apps/classic" element={<Suspense fallback={bayFallback}><DialMap lang="es" /></Suspense>} />
-        <Route path="/next" element={<Navigate to="/" replace />} />
-        <Route path="/es/next" element={<Navigate to="/es" replace />} />
+        {['/next', '/lab/city'].map(path => <Route key={path} path={path} element={<Navigate to="/" replace />} />)}
+        {['/es/next', '/es/lab/city'].map(path => <Route key={path} path={path} element={<Navigate to="/es" replace />} />)}
         <Route path="/writing" element={
           <RouteMeta
             title="Ship Notes — Jan Faris"

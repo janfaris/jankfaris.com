@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { moveFor } from '../src/city/requests'
 
-/** Opens the test homepage and waits until the city stands, or until the page has decided to go without it. */
-async function openCity(page: Page, path = '/lab/city', ready = 'city') {
+/** Opens the homepage and waits until the city stands, or until the page has decided to go without it. */
+async function openCity(page: Page, path = '/', ready = 'city') {
   await page.goto(path)
   await expect(page.locator('.city')).toHaveAttribute('data-ready', ready, { timeout: 40_000 })
   await page.evaluate(() => document.fonts.ready)
@@ -28,10 +28,10 @@ test('requests in both languages reach the right place', () => {
   for (const [words, move] of cases) expect(moveFor(words), words).toEqual(move)
 })
 
-test('every screen fits, and no words sit under the bar, in both languages', async ({ page }) => {
-  test.setTimeout(120_000)
-  await calm(page)
-  for (const path of ['/lab/city', '/es/lab/city']) {
+for (const path of ['/', '/es']) {
+  test(`every screen fits, and no words sit under the bar (${path})`, async ({ page }) => {
+    test.setTimeout(90_000)
+    await calm(page)
     await openCity(page, path)
     for (const [width, height] of [[360, 640], [375, 553], [390, 664], [430, 814], [820, 1180], [1024, 768], [1440, 900]]) {
       await page.setViewportSize({ width, height })
@@ -48,12 +48,13 @@ test('every screen fits, and no words sit under the bar, in both languages', asy
             if (hidden) hits.push(`${stop.id}: ${words.textContent}`)
           }
         }
-        return { hits, sideways: document.documentElement.scrollWidth - innerWidth }
+        const lastButton = document.querySelector('.c-acts')!.getBoundingClientRect(), footer = document.querySelector('.c-end footer')!.getBoundingClientRect()
+        return { hits, sideways: document.documentElement.scrollWidth - innerWidth, overlap: footer.top < lastButton.bottom + 8 }
       })
-      expect(found, `${path} at ${width}x${height}`).toEqual({ hits: [], sideways: 0 })
+      expect(found, `${path} at ${width}x${height}`).toEqual({ hits: [], sideways: 0, overlap: false })
     }
-  }
-})
+  })
+}
 
 test('the agent opens a project, changes the language in place, and says so when it is lost', async ({ page }) => {
   await calm(page)
@@ -67,7 +68,7 @@ test('the agent opens a project, changes the language in place, and says so when
     return scrollY
   })
   await ask(page, 'Ponlo en español')
-  await expect(page).toHaveURL(/\/es\/lab\/city$/)
+  await expect(page).toHaveURL(/\/es$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
   await expect(page.locator('.c-say')).toHaveText('Ya está en español.')
   await expect(page.locator('#intent .c-btn')).toHaveText('Abrir Intent')
@@ -109,13 +110,58 @@ test('without WebGL the page still reads, plays its clips and takes requests', a
     } as typeof original
   })
   await calm(page)
-  await openCity(page, '/lab/city', 'flat')
+  await openCity(page, '/', 'flat')
   await expect(page.locator('h1')).toBeInViewport()
   await expect(page.locator('.c-project video')).toHaveCount(4)
   await ask(page, 'open Helm')
   await expect(page.locator('#helm h2')).toBeInViewport()
   await ask(page, 'fly me to Condado')
-  await expect(page.locator('.c-say')).toContainText('Try a place in San Juan')
+  await expect(page.locator('.c-say')).toContainText('The 3D map can’t run in this browser')
+  await expect(page.locator('.c-chips button')).toHaveText(['Show me the iPhone game', 'Ponlo en español'])
+  // The clip never covers the words, and neither ends up under the bar.
+  for (const [width, height] of [[375, 553], [390, 664], [1440, 900]]) {
+    await page.setViewportSize({ width, height })
+    const covered = await page.evaluate(async () => {
+      const bad: string[] = []
+      for (const project of document.querySelectorAll<HTMLElement>('.c-project')) {
+        scrollTo(0, project.offsetTop + (project.offsetHeight - innerHeight) * .4)
+        await new Promise(done => setTimeout(done, 100))
+        const words = project.querySelector('.c-cap')!.getBoundingClientRect(), clip = project.querySelector('video')!.getBoundingClientRect(), bar = document.querySelector('.c-field')!.getBoundingClientRect()
+        const apart = clip.bottom <= words.top || clip.left >= words.right
+        if (!apart || clip.height < 90 || words.top < 60 || (words.bottom > bar.top && words.right > bar.left)) bad.push(project.id)
+      }
+      return bad
+    })
+    expect(covered, `${width}x${height}`).toEqual([])
+  }
+})
+
+test('links shared from earlier homepages still land in the right place', async ({ page }) => {
+  await calm(page)
+  for (const [link, section] of [['/#about', '#path'], ['/es#contact', '#hello'], ['/?view=work', '#dink']]) {
+    await openCity(page, link)
+    await expect(page.locator(`${section} h2`), link).toBeInViewport()
+  }
+  await page.goto('/es/?view=writing')
+  await expect(page).toHaveURL(/\/es\/writing$/)
+  await page.goto('/es/lab/city')
+  await expect(page).toHaveURL(/\/es$/)
+})
+
+test('motion can be turned off and on again, and the apps are one link away', async ({ page }) => {
+  await openCity(page)
+  const root = page.locator('.city'), motion = page.locator('.c-end footer button')
+  await motion.click()
+  await expect(root).toHaveAttribute('data-reduced', 'true')
+  await expect(root).toHaveAttribute('data-ready', 'city', { timeout: 40_000 })
+  await expect(page.locator('.c-scene canvas')).toHaveCount(1)
+  await page.reload()
+  await expect(root).toHaveAttribute('data-reduced', 'true')
+  await motion.click()
+  await expect(root).not.toHaveAttribute('data-reduced')
+  await page.locator('.c-end footer a', { hasText: 'iPhone apps' }).click()
+  await expect(page).toHaveURL(/\/apps(#\d)?$/)
+  await expect(page.locator('html')).not.toHaveClass(/city-route/)
 })
 
 test('leaving hands the site back its own look, and the map credit stays on the page', async ({ page }) => {

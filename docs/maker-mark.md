@@ -32,7 +32,8 @@ Each iPhone app’s number beside its meta line (`number` in `src/bahia/copy.ts`
 
 ## The cinematic player (2026-12-14)
 
-The blue-hour homepage links to the cinematic iPhone app player at `/apps` and `/es/apps`.
+The homepage (`src/city`) links to the cinematic iPhone app player at `/apps` and `/es/apps`. The blue-hour homepage that
+came before it stays at `/lab/bahia` and `/es/lab/bahia`, out of search results.
 It uses five equally spaced stops from `src/apps/apps.ts`, newest first. The app numbers stay
 the same as on the maker’s mark. For example, `/apps#4` opens PÚBLICO.
 The close control opens the original dial on the same app. The former local preview

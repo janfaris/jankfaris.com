@@ -9,15 +9,15 @@ const withoutLanguage = (pathname: string) => pathname.replace(/^\/es(?=\/|$)/, 
 export function RouteAssets() {
   const { pathname } = useLocation()
   const route = withoutLanguage(pathname.replace(/\/$/, ''))
-  if (route === '/') {
+  if (route === '/lab/bahia') {
     return <link rel="preload" as="image" href="/bahia/san-juan.webp" fetchPriority="high" />
   }
-  if (route === '/apps' || route === '/apps/classic' || route === '/lab/player' || route === '/lab/city') return null
+  if (route === '/apps' || route === '/apps/classic' || route === '/lab/player' || route === '/') return null
   return <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=Archivo:wght@400..600&display=swap" />
 }
 
 // These pages switch EN/ES in place, keeping the reader's position.
-const SWITCHES_IN_PLACE = new Set(['/', '/lab/city'])
+const SWITCHES_IN_PLACE = new Set(['/', '/lab/bahia'])
 
 export function ScrollToTop() {
   const { pathname } = useLocation()

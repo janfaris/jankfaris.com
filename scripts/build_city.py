@@ -1,4 +1,4 @@
-"""Builds the San Juan map behind /lab/city from open data.
+"""Builds the San Juan map behind the homepage from open data.
 
     python3 scripts/build_city.py fetch   <work-dir> [overture-release]   downloads the source tables (about 40 MB)
     python3 scripts/build_city.py map     <work-dir>                      writes public/city/san-juan*.bin

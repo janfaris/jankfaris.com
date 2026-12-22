@@ -251,6 +251,7 @@ export function runPage(root: HTMLElement, options: Options): Page {
     await tap(part('replay'))
     replayGate()
   }
+  const lost = () => root.dataset.ready === 'flat' ? said[lang].noCity : said[lang].lost
   /** Does it, then returns what to say about it. */
   const perform = async (move: Move): Promise<string> => {
     switch (move.act) {
@@ -259,7 +260,7 @@ export function runPage(root: HTMLElement, options: Options): Page {
         return said[lang].go[move.to]
       case 'fly': {
         const { name } = places[move.to]
-        if (!city) return said[lang].lost
+        if (!city) return lost()
         if (!cityShows()) {
           scrollTo(0, 0)
           onScroll()
@@ -272,7 +273,7 @@ export function runPage(root: HTMLElement, options: Options): Page {
         return said[lang].fly(name)
       }
       case 'light':
-        if (!city) return said[lang].lost
+        if (!city) return lost()
         land()
         if (!cityShows()) await goToSection('top')
         live = false
@@ -306,7 +307,7 @@ export function runPage(root: HTMLElement, options: Options): Page {
     startFromBar()
     showCursor(true)
     const move = moveFor(text)
-    let answer = said[lang].lost
+    let answer = lost()
     try {
       if (move) answer = await perform(move)
     } catch (error) {

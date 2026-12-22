@@ -90,8 +90,8 @@ export const gateLines: Record<Lang, [idle: string, first: string, blocked: stri
 }
 
 const en = {
-  metaTitle: 'Jan Faris | San Juan, live (test page)',
-  metaDescription: 'A test of a new homepage for Jan Faris: a live 3D map of San Juan, Puerto Rico that you can steer by asking.',
+  metaTitle: 'Jan Faris | AI engineer in Puerto Rico',
+  metaDescription: 'Jan Faris ships real products with AI agents from San Juan, Puerto Rico: Dink Club, PÚBLICO, Helm and more. Lead AI Engineer at Cencora, previously Microsoft.',
   skip: 'Skip to the work',
   nav: { label: 'Main', work: 'Work', ship: 'How I ship', path: 'Career', hello: 'Say hello', other: 'Español' },
   lead: 'I ship real products with AI agents, from San Juan, Puerto Rico.',
@@ -110,7 +110,10 @@ const en = {
   linkedin: 'Message me on LinkedIn',
   copied: 'Copied',
   notes: 'Ship Notes',
+  apps: 'iPhone apps',
   resume: 'Résumé',
+  motionOff: 'Reduce motion',
+  motionOn: 'Turn motion on',
   credit: 'Map data',
   ask: 'Tell the page what to do',
   askShort: 'Tell it what to do',
@@ -118,11 +121,12 @@ const en = {
   mic: 'Say it out loud',
   noVoice: 'Voice isn’t available here. Type it instead.',
   agent: 'agent',
+  /** The first two move the city, so they only show when it runs. */
   chips: ['Make it sunset', 'Fly me to El Morro', 'Show me the iPhone game', 'Ponlo en español'],
 }
 const es: typeof en = {
-  metaTitle: 'Jan Faris | San Juan, en vivo (página de prueba)',
-  metaDescription: 'Una prueba de la nueva página de Jan Faris: un mapa 3D de San Juan, Puerto Rico, que se mueve cuando se lo pides.',
+  metaTitle: 'Jan Faris | Ingeniero de IA en Puerto Rico',
+  metaDescription: 'Jan Faris lanza productos reales con agentes de IA desde San Juan, Puerto Rico: Dink Club, PÚBLICO, Helm y más. Lead AI Engineer en Cencora, antes en Microsoft.',
   skip: 'Ir a los proyectos',
   nav: { label: 'Principal', work: 'Proyectos', ship: 'Cómo lanzo', path: 'Carrera', hello: 'Escríbeme', other: 'English' },
   lead: 'Lanzo productos reales con agentes de IA, desde San Juan, Puerto Rico.',
@@ -141,7 +145,10 @@ const es: typeof en = {
   linkedin: 'Mensaje por LinkedIn',
   copied: 'Copiado',
   notes: 'Ship Notes',
+  apps: 'Apps para iPhone',
   resume: 'Résumé',
+  motionOff: 'Reducir movimiento',
+  motionOn: 'Activar movimiento',
   credit: 'Datos del mapa',
   ask: 'Dile a la página qué hacer',
   askShort: 'Dile qué hacer',
@@ -154,7 +161,7 @@ const es: typeof en = {
 export const copy: Record<Lang, typeof en> = { en, es }
 
 /** What the agent says once it has done something. */
-export const said: Record<Lang, { light: Record<Moment, string>; go: Record<Section, string>; fly(place: string): string; lang: string; copy: string; lost: string }> = {
+export const said: Record<Lang, { light: Record<Moment, string>; go: Record<Section, string>; fly(place: string): string; lang: string; copy: string; lost: string; noCity: string }> = {
   en: {
     light: { sunset: 'Sunset, today, in San Juan.', sunrise: 'Sunrise, today, in San Juan.', night: 'Night. The windows come on.', noon: 'Midday. Short shadows.', now: 'This is the light there right now.' },
     go: {
@@ -163,6 +170,7 @@ export const said: Record<Lang, { light: Record<Moment, string>; go: Record<Sect
     },
     fly: place => `${place}. Scroll to come back.`, lang: 'It’s in English.', copy: 'Email copied.',
     lost: 'Try a place in San Juan, a project, “sunset”, or “español”.',
+    noCity: 'The 3D map can’t run in this browser. Try a project, “career”, or “español”.',
   },
   es: {
     light: { sunset: 'El atardecer de hoy en San Juan.', sunrise: 'El amanecer de hoy en San Juan.', night: 'De noche. Se prenden las ventanas.', noon: 'Mediodía. Sombras cortas.', now: 'Así está la luz allá ahora mismo.' },
@@ -172,5 +180,6 @@ export const said: Record<Lang, { light: Record<Moment, string>; go: Record<Sect
     },
     fly: place => `${place}. Haz scroll para volver.`, lang: 'Ya está en español.', copy: 'Email copiado.',
     lost: 'Prueba con un lugar de San Juan, un proyecto, “atardecer” o “english”.',
+    noCity: 'El mapa 3D no corre en este navegador. Prueba con un proyecto, “carrera” o “english”.',
   },
 }

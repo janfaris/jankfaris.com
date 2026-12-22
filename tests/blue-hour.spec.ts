@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
-async function openHome(page: Page, path = '/') {
+// The homepage until December 2026, kept at /lab/bahia.
+async function openHome(page: Page, path = '/lab/bahia') {
   await page.goto(path)
   await expect(page.locator('.b-name')).toHaveText('Jan Faris')
   await page.evaluate(() => document.fonts.ready)
@@ -8,7 +9,7 @@ async function openHome(page: Page, path = '/') {
 
 test('the first screen fits on short phones and desktops in both languages', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const path of ['/', '/es']) {
+  for (const path of ['/lab/bahia', '/es/lab/bahia']) {
     await openHome(page, path)
     await expect(page.locator('.b-hero-sub')).toContainText('Cencora')
     await expect(page.locator('.b-painting img')).toHaveJSProperty('complete', true)
@@ -78,7 +79,7 @@ test('work link, filters, build details and app numbers work without horizontal 
 
 test('menu closes on navigation, and motion follows the system and the local switch', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 })
-  await openHome(page, '/es')
+  await openHome(page, '/es/lab/bahia')
   await page.getByRole('button', { name: 'Menú' }).click()
   await page.locator('#b-menu').getByText('Trabajo').click()
   await expect(page.locator('#b-menu')).toHaveCount(0)
@@ -119,7 +120,7 @@ test('without WebGL, reduced motion permits only an explicit one-off show', asyn
     })
   })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await openHome(page, '/es')
+  await openHome(page, '/es/lab/bahia')
   await expect(page.locator('.b-night')).toHaveCount(0)
   const show = page.locator('.b-light-bay')
   await show.click()

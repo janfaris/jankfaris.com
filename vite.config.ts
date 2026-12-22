@@ -11,14 +11,8 @@ type RouteMeta = { path: string; title?: string; description?: string; pair?: [s
 
 const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
-// The homepage test. Search engines skip it, the first paint is its night sky, and the map starts loading with the page.
-const cityHead = `
-    <meta name="robots" content="noindex" />
-    <style>html.city-route, html.city-route body { background: #050845; }</style>
-    <script>document.documentElement.classList.add('city-route'); document.querySelector('meta[name="theme-color"]').setAttribute('content', '#050845')</script>
-    <link rel="preload" as="fetch" crossorigin href="/city/san-juan-phone.bin" media="(max-width:760px)" />
-    <link rel="preload" as="fetch" crossorigin href="/city/san-juan.bin" media="(min-width:760.02px)" />
-  `
+// Pages kept to look at, which search engines should skip.
+const hidden = '  <meta name="robots" content="noindex" />\n  '
 
 function routes(): RouteMeta[] {
   const spanish = new Set(postsEs.map(post => post.slug))
@@ -40,8 +34,8 @@ function routes(): RouteMeta[] {
     { path: '/es/apps/classic', title: 'Dial clásico de apps — Jan Faris', description: 'Gira el dial original de JKFG para explorar cinco apps para iPhone hechas en Puerto Rico.', pair: pair('/apps/classic') },
     { path: '/lab/island' },
     { path: '/lab/three' },
-    { path: '/lab/city', title: 'Jan Faris | San Juan, live (test page)', head: cityHead },
-    { path: '/es/lab/city', title: 'Jan Faris | San Juan, en vivo (página de prueba)', head: cityHead },
+    { path: '/lab/bahia', title: 'Jan Faris | The blue-hour homepage', head: hidden },
+    { path: '/es/lab/bahia', title: 'Jan Faris | La página de la hora azul', head: hidden },
   ]
 }
 

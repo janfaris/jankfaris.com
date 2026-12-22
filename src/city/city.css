@@ -1,4 +1,4 @@
-/* /lab/city. Everything is scoped to .city or html.city-route, so the rest of the site keeps its own look.
+/* The homepage. Everything is scoped to .city or html.city-route, so the rest of the site keeps its own look.
    One rule for colour: yellow is only ever something that moves by itself, the agent and the cars. */
 html.city-route, html.city-route body { background: var(--top, #050845); scroll-behavior: auto; scroll-padding-top: 0; }
 html.city-route { color-scheme: light; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
@@ -109,7 +109,8 @@ html.city-route body::before { display: none; }
 .c-end .c-hold > p { font-size: 20px; }
 .c-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .c-end footer { position: absolute; left: var(--gut); right: var(--gut); bottom: 132px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 15px; }
-.c-end footer p:first-child { display: flex; gap: 22px; flex-wrap: wrap; }
+.c-end footer p:first-child { display: flex; gap: 6px 22px; flex-wrap: wrap; }
+.c-end footer button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline 1px; text-underline-offset: .22em; cursor: pointer; }
 
 /* ---------- The bar you ask, and the agent's cursor ---------- */
 .c-ask { position: fixed; z-index: 6; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); width: min(620px, calc(100vw - 28px)); transform: translateX(-50%); }
@@ -137,7 +138,8 @@ html.city-route body::before { display: none; }
 .c-cursor span { background: var(--agent); color: var(--ink); font-weight: 650; font-size: 14px; padding: 2px 9px; height: 25px; margin: 20px 0 0 -4px; }
 
 /* ---------- Without WebGL ---------- */
-.city[data-flat] .c-fact { display: none; }
+.city[data-flat] .c-fact, .city[data-flat] .c-hold::before { display: none; }
+.city[data-flat] .c-intro { margin-top: 28px; }
 .city[data-flat] .c-hold video { position: absolute; right: var(--gut); width: 52vw; top: 50%; transform: translateY(-54%); outline: 4px solid var(--deep); }
 
 @media (max-width: 760px) {
@@ -170,14 +172,17 @@ html.city-route body::before { display: none; }
   .c-gate-foot button { margin-top: 16px; }
   .c-path { grid-template-columns: minmax(0, 1fr); }
   .c-path img { aspect-ratio: 1; object-position: 50% 20%; }
-  .c-end .c-hold::before { background: linear-gradient(var(--mid-now) 46%, transparent 64%, #0c1690eb 80%); }
+  .c-end .c-hold::before { background: linear-gradient(var(--mid-now) 42%, transparent 57%, #0c1690eb 71%); }
   .c-end h2 { line-height: 1.08; }
   .c-end footer { bottom: 104px; gap: 8px; }
-  .c-end footer p:first-child { gap: 16px; }
+  .c-end footer p:first-child { gap: 6px 16px; }
   .c-chips { overflow-x: auto; scrollbar-width: none; }
   .c-field input { font-size: 16px; } /* anything smaller makes an iPhone zoom in on focus */
   .c-field .c-mic { padding: 0 4px; }
-  .city[data-flat] .c-hold video { width: auto; left: var(--gut); top: 84px; transform: none; }
+  /* The clip sits above the words and gives up height when they need it. */
+  .city[data-flat] .c-project .c-hold { flex-direction: column-reverse; justify-content: flex-start; gap: 18px; }
+  .city[data-flat] .c-hold video { position: static; transform: none; width: 100%; flex: 0 1 auto; min-height: 0; object-fit: cover; }
+  .city[data-flat] .c-cap { flex: none; }
 }
 /* The smallest iPhones: one line less per project, so the screen keeps its room. */
 @media (max-width: 760px) and (max-height: 640px) {
@@ -185,6 +190,9 @@ html.city-route body::before { display: none; }
   .c-end .c-hold::before { background: linear-gradient(var(--mid-now) 46%, #0c1690eb 68%); }
   .c-project .c-hold::before { height: calc(74% + var(--below)); }
   .c-cap h2 { font-size: 32px; }
+  .c-end h2 { font-size: 10vw; margin-bottom: 14px; }
+  .c-end .c-hold > p { font-size: 18px; }
+  .c-end .c-acts { margin-top: 18px; }
   .c-cap p { font-size: 15.5px; line-height: 1.42; }
 }
 /* Short laptop windows: the horizon sits closer to the words, so the deeper sky comes down a little further. */
