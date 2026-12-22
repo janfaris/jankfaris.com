@@ -16,6 +16,16 @@
       "permanent": false
     },
     {
+      "source": "/lab/city",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/es/lab/city",
+      "destination": "/es",
+      "permanent": false
+    },
+    {
       "source": "/1",
       "destination": "/apps#1",
       "permanent": false

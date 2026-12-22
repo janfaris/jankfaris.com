@@ -74,8 +74,9 @@ export default function BahiaPage({ lang = 'en' }: { lang?: Lang }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const notes = useMemo(() => notesFor(lang), [lang])
   const navigate = useNavigate()
-  const home = lang === 'es' ? '/es' : '/'
-  const other = lang === 'es' ? '/' : '/es'
+  // This was the homepage until December 2026. It stays at /lab/bahia; the homepage is src/city.
+  const home = lang === 'es' ? '/es/lab/bahia' : '/lab/bahia'
+  const other = lang === 'es' ? '/lab/bahia' : '/es/lab/bahia'
 
   useLayoutEffect(() => {
     motion.reduced = reduced

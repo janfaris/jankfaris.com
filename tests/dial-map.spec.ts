@@ -137,16 +137,16 @@ test('the unseen switch for iPhone ticks lies over the dial only where it is use
   expect(await feel.evaluate(node => (node as HTMLElement).style.transform)).toBe('')
 })
 
-// The ways in from the homepage: the dial in the footer, and the number on each numbered app's card.
-test('the homepage footer dial and the number chips open the player', async ({ page }) => {
-  await page.goto('/')
+// The ways in from the blue-hour homepage: the dial in the footer, and the number on each numbered app's card.
+test('the blue-hour footer dial and the number chips open the player', async ({ page }) => {
+  await page.goto('/lab/bahia')
   const chip = page.locator('a.b-no', { hasText: 'Nº 4' }).first()
   await chip.scrollIntoViewIfNeeded()
   await expect(chip).toHaveAttribute('href', '/apps#4')
   await chip.click()
   await expect(page).toHaveURL(/\/apps#4$/)
   await expect(page.locator('.ap-info h1')).toHaveText('PÚBLICO', { timeout: 8000 })
-  await page.goto('/')
+  await page.goto('/lab/bahia')
   const dial = page.locator('a.b-dial-link')
   await dial.scrollIntoViewIfNeeded()
   await dial.click()

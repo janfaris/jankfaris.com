@@ -7,9 +7,12 @@ import { postsEs } from './src/posts.es'
 
 const SITE = 'https://www.janfaris.com'
 
-type RouteMeta = { path: string; title?: string; description?: string; pair?: [string, string] }
+type RouteMeta = { path: string; title?: string; description?: string; pair?: [string, string]; head?: string }
 
 const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+
+// Pages kept to look at, which search engines should skip.
+const hidden = '  <meta name="robots" content="noindex" />\n  '
 
 function routes(): RouteMeta[] {
   const spanish = new Set(postsEs.map(post => post.slug))
@@ -31,6 +34,8 @@ function routes(): RouteMeta[] {
     { path: '/es/apps/classic', title: 'Dial clásico de apps — Jan Faris', description: 'Gira el dial original de JKFG para explorar cinco apps para iPhone hechas en Puerto Rico.', pair: pair('/apps/classic') },
     { path: '/lab/island' },
     { path: '/lab/three' },
+    { path: '/lab/bahia', title: 'Jan Faris | The blue-hour homepage', head: hidden },
+    { path: '/es/lab/bahia', title: 'Jan Faris | La página de la hora azul', head: hidden },
   ]
 }
 
@@ -73,6 +78,7 @@ function routeMeta(): Plugin {
             .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${description}" />`)
             .replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${description}" />`)
         }
+        if (route.head) html = html.replace('</head>', () => `${route.head}</head>`)
         if (route.path.startsWith('/es')) html = html.replace('<html lang="en">', '<html lang="es">')
         const file = route.path === '/' ? resolve(outDir, 'index.html') : resolve(outDir, `.${route.path}/index.html`)
         mkdirSync(dirname(file), { recursive: true })
