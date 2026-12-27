@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["HJ5NSWTEH2.com.janfaris.glassesbots"],
+        "components": [
+          { "/": "/glasses-bots/callback", "comment": "Glasses Bots: return from the Meta AI app" }
+        ]
+      }
+    ]
+  }
+}
